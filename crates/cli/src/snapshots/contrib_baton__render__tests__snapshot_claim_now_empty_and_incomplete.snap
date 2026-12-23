@@ -1,0 +1,59 @@
+---
+source: crates/cli/src/render.rs
+expression: body(&html)
+---
+
+<header>
+  <h1>Whose turn is it?</h1>
+  <p>octocat · generated 2026-12-10 12:00 UTC</p>
+</header>
+
+
+
+
+<section>
+  <h2>Your turn <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">Nothing waiting on you.</p>
+  
+</section>
+
+<section>
+  <h2>Their turn <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">Nothing waiting on others.</p>
+  
+</section>
+
+
+
+<section>
+  <h2>Claim now <span class="count">(0)</span></h2>
+  
+  <p class="banner">Incomplete: rate limited, resets 13:00</p>
+  
+  
+  <p class="empty">No free issues found right now.</p>
+  
+  <p class="meta">Looked at 0 open issues.</p>
+</section>
+
+
+<section>
+  <h2>Repo policies <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">No repos to check yet. Open a PR, or list repos under [watch] in config.toml.</p>
+  
+</section>
+
+
+
+<footer>
+  
+  <p>29 GraphQL points used. Read-only: contrib-baton never posts or changes anything on GitHub.</p>
+</footer>
+</body>
+</html>

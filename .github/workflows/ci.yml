@@ -25,3 +25,5 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test --all
+      # Prints agreement, the UNKNOWN share and every disagreement; fails below the floors.
+      - run: cargo test -p contrib-baton-core --test policy_accuracy -- --nocapture

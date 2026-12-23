@@ -158,3 +158,70 @@ fn no_llm_sdk_crate_is_in_the_dependency_tree() {
         }
     }
 }
+
+/// S-41 / review finding F10: nothing from GitHub may bypass HTML escaping. askama escapes
+/// by default; the only ways around it are the `safe` filter and turning autoescape off.
+#[test]
+fn templates_never_switch_off_html_escaping() {
+    let dir = workspace_root().join("crates/cli/templates");
+    let mut checked = 0;
+    for entry in fs::read_dir(&dir).unwrap() {
+        let path = entry.unwrap().path();
+        let text = fs::read_to_string(&path).unwrap();
+        // Strip all whitespace so `| safe`, `|safe` and `|  safe` are all caught.
+        let squashed: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+        for forbidden in [
+            "|safe",
+            "|escape(none",
+            "autoescapenone",
+            "autoescape=\"none\"",
+            "|e(none",
+        ] {
+            assert!(
+                !squashed.contains(forbidden),
+                "{} contains `{forbidden}`: report data must always be escaped",
+                path.display()
+            );
+        }
+        checked += 1;
+    }
+    assert!(checked >= 1, "no templates found, the scan is broken");
+}
+
+/// Policy fetches build their GraphQL text at run time (`github/dynamic.rs`), so the
+/// `.graphql`-file check above cannot see them. These two checks stand in for it:
+/// the builders only ever produce plain queries, and the one function that sends them
+/// refuses anything else before it reaches the network.
+#[test]
+fn runtime_built_queries_are_plain_queries() {
+    use contrib_baton_core::github::dynamic::{
+        BlobRequest, blobs_request, check_read_only, stats_request, trees_request,
+    };
+    let (q, _) = stats_request(&["a/b"]);
+    check_read_only(&q).unwrap();
+    let (q, _) = trees_request(&["a/b", "c/d"]);
+    check_read_only(&q).unwrap();
+    let (q, _) = blobs_request(&[BlobRequest {
+        repo: "a/b".into(),
+        oid: "abc".into(),
+    }]);
+    check_read_only(&q).unwrap();
+}
+
+#[test]
+fn the_dynamic_send_path_checks_read_only_before_sending() {
+    let client =
+        fs::read_to_string(workspace_root().join("crates/core/src/github/client.rs")).unwrap();
+    let start = client
+        .find("async fn post_dynamic")
+        .expect("post_dynamic exists");
+    let body = &client[start..];
+    let check = body
+        .find("check_read_only(&query)")
+        .expect("post_dynamic must call the guard");
+    let send = body.find("self.execute(").expect("post_dynamic must send");
+    assert!(
+        check < send,
+        "the read-only check must come before the send"
+    );
+}

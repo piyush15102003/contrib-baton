@@ -1,0 +1,100 @@
+---
+source: crates/cli/src/render.rs
+expression: body(&html)
+---
+
+<header>
+  <h1>Whose turn is it?</h1>
+  <p>octocat · generated 2026-12-10 12:00 UTC</p>
+</header>
+
+
+
+
+<section>
+  <h2>Your turn <span class="count">(2)</span></h2>
+  
+  
+  <ul class="rows">
+    
+    <li>
+      <div class="ref">acme/widgets#1</div>
+      <div class="title"><a href="https://github.com/acme/widgets/pull/1">Add retry to the sync client</a></div>
+      <div class="meta">
+        <span class="tag over">over 72h</span>
+        <span class="tag">changed</span>
+        
+        changes requested by alice · waiting 5d
+        
+      </div>
+    </li>
+    
+    <li>
+      <div class="ref">acme/widgets#2</div>
+      <div class="title"><a href="https://github.com/acme/widgets/pull/2">Bump serde</a></div>
+      <div class="meta">
+        
+        
+        
+        merge conflict · waiting ~1d 6h
+        
+      </div>
+    </li>
+    
+  </ul>
+  
+</section>
+
+<section>
+  <h2>Their turn <span class="count">(2)</span></h2>
+  
+  
+  <ul class="rows">
+    
+    <li>
+      <div class="ref">acme/widgets#3</div>
+      <div class="title"><a href="https://github.com/acme/widgets/pull/3">Fix flaky test</a></div>
+      <div class="meta">
+        
+        <span class="tag">new</span>
+        <span class="tag ci">CI waiting for approval, 3d 4h</span>
+        CI waiting for a maintainer to approve · waiting 3d 4h
+        <br>observed approval waits here: median 18h (n=6; waits shorter than your run interval aren&#39;t seen)
+      </div>
+    </li>
+    
+    <li>
+      <div class="ref">acme/widgets#4</div>
+      <div class="title"><a href="https://github.com/acme/widgets/pull/4">Docs typo</a></div>
+      <div class="meta">
+        
+        
+        
+        waiting for review · waiting &#60;1h
+        
+      </div>
+    </li>
+    
+  </ul>
+  
+</section>
+
+
+
+
+<section>
+  <h2>Repo policies <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">No repos to check yet. Open a PR, or list repos under [watch] in config.toml.</p>
+  
+</section>
+
+
+
+<footer>
+  
+  <p>29 GraphQL points used. Read-only: contrib-baton never posts or changes anything on GitHub.</p>
+</footer>
+</body>
+</html>

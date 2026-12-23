@@ -1,0 +1,23 @@
+# What the user's stack is inferred from (PRD R6):
+#   merged  = PRs merged into OTHER people's repos (weight 3)
+#   owned   = the user's own non-fork repos (weight 1)
+query StackInputs($login: String!, $merged: String!) {
+  rateLimit { cost remaining resetAt }
+  search(query: $merged, type: ISSUE, first: 100) {
+    nodes {
+      __typename
+      ... on PullRequest {
+        repository {
+          nameWithOwner
+          primaryLanguage { name }
+          repositoryTopics(first: 5) { nodes { topic { name } } }
+        }
+      }
+    }
+  }
+  user(login: $login) {
+    repositories(first: 100, ownerAffiliations: [OWNER], isFork: false, orderBy: { field: PUSHED_AT, direction: DESC }) {
+      nodes { primaryLanguage { name } }
+    }
+  }
+}

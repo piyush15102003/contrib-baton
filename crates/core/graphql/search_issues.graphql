@@ -1,0 +1,37 @@
+# Candidate issues for "Claim now" (PRD R3). All filtering that GitHub search can do lives in
+# $q (is:issue is:open no:assignee archived:false ...); the fields below let us re-check the
+# assignee and find what search cannot: linked open PRs and claim comments.
+query SearchIssues($q: String!, $first: Int!) {
+  rateLimit { cost remaining resetAt }
+  search(query: $q, type: ISSUE, first: $first) {
+    issueCount
+    nodes {
+      __typename
+      ... on Issue {
+        number
+        title
+        url
+        createdAt
+        locked
+        authorAssociation
+        author { __typename login }
+        repository { nameWithOwner pushedAt isArchived stargazerCount primaryLanguage { name } }
+        assignees(first: 1) { totalCount }
+        labels(first: 10) { nodes { name } }
+        comments(last: 20) {
+          nodes { author { __typename login } authorAssociation createdAt body }
+        }
+        closedByPullRequestsReferences(first: 5, includeClosedPrs: false) {
+          nodes { state }
+        }
+        timelineItems(last: 20, itemTypes: [CROSS_REFERENCED_EVENT, CONNECTED_EVENT]) {
+          nodes {
+            __typename
+            ... on CrossReferencedEvent { source { __typename ... on PullRequest { state } } }
+            ... on ConnectedEvent { subject { __typename ... on PullRequest { state } } }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,110 @@
+---
+source: crates/cli/src/render.rs
+expression: "body(&render(&m, utc()).unwrap())"
+---
+
+<header>
+  <h1>Whose turn is it?</h1>
+  <p>octocat · generated 2026-12-10 12:00 UTC</p>
+</header>
+
+
+
+
+<section>
+  <h2>Your turn <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">Nothing waiting on you.</p>
+  
+</section>
+
+<section>
+  <h2>Their turn <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">Nothing waiting on others.</p>
+  
+</section>
+
+
+
+
+<section>
+  <h2>Repo policies <span class="count">(6)</span></h2>
+  
+  
+  <ul class="rows">
+    
+    <li>
+      <div class="title"><span class="lvl ban">BAN</span><a href="https://github.com/o/banned">o/banned</a></div>
+      <blockquote>External contributors are not allowed to drive agents.</blockquote>
+      
+      <div class="meta">
+        source: <a href="https://github.com/o/banned/blob/HEAD/CONTRIBUTING.md">CONTRIBUTING.md</a>
+        
+      </div>
+    </li>
+    
+    <li>
+      <div class="title"><span class="lvl restrict">RESTRICT</span><a href="https://github.com/o/strict">o/strict</a></div>
+      <blockquote>You must understand every line you submit.</blockquote>
+      <ul class="reasons"><li>you must understand and be able to explain the change</li><li>no autonomous agents</li></ul>
+      <div class="meta">
+        source: <a href="https://github.com/o/strict/blob/HEAD/CONTRIBUTING.md">CONTRIBUTING.md</a>
+        
+      </div>
+    </li>
+    
+    <li>
+      <div class="title"><span class="lvl unknown">UNKNOWN</span><a href="https://github.com/o/silent">o/silent</a></div>
+      
+      
+      <div class="meta">
+        
+        No AI policy found in CONTRIBUTING.md, .github/PULL_REQUEST_TEMPLATE.md. Read CONTRIBUTING yourself before you contribute.
+      </div>
+    </li>
+    
+    <li>
+      <div class="title"><span class="lvl unknown">UNKNOWN</span><a href="https://github.com/o/gone">o/gone</a></div>
+      
+      
+      <div class="meta">
+        
+        Could not check: GitHub could not find this repo. Read its CONTRIBUTING yourself.
+      </div>
+    </li>
+    
+    <li>
+      <div class="title"><span class="lvl disclose">DISCLOSE</span><a href="https://github.com/o/stale">o/stale</a></div>
+      <blockquote>Please say if you used AI.</blockquote>
+      
+      <div class="meta">
+        source: <a href="https://github.com/o/stale/blob/HEAD/CONTRIBUTING.md">CONTRIBUTING.md</a>
+        Refreshing failed, so this is the verdict from 2026-12-03.
+      </div>
+    </li>
+    
+    <li>
+      <div class="title"><span class="lvl permit">PERMIT</span><a href="https://github.com/o/open">o/open</a></div>
+      <blockquote>We welcome AI use.</blockquote>
+      
+      <div class="meta">
+        source: <a href="https://github.com/o/open/blob/HEAD/CONTRIBUTING.md">CONTRIBUTING.md</a>
+        
+      </div>
+    </li>
+    
+  </ul>
+  
+</section>
+
+
+
+<footer>
+  <p>Your stack: Rust 60%, Java 40% · areas: database 100%</p>
+  <p>29 GraphQL points used. Read-only: contrib-baton never posts or changes anything on GitHub.</p>
+</footer>
+</body>
+</html>

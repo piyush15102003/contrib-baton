@@ -1,0 +1,263 @@
+# Hand labels for the policy classifier (PRD: >=80% agreement on 50 repos; UNKNOWN <=30%).
+#
+# HOW THESE WERE MADE: the policy files in files/ were fetched first and each repo was read and
+# labelled BEFORE any rule in rules.toml existed, so the rules were not fitted to the labels at
+# the time. They are one reader's judgement, though, and should be reviewed (see README.md).
+# Rubric:
+#   ban      AI-generated contributions are prohibited, or the PR attests none was used.
+#   restrict AI allowed, but with a rule beyond disclosure (must understand, no AI for
+#            communication, no autonomous agents, rejected/closed if misused).
+#   disclose AI allowed; the only ask is to say that it was used.
+#   permit   AI explicitly welcome, with no disclosure or special rule.
+#   unknown  the fetched files state nothing about AI (or only link to a policy elsewhere).
+
+[[repo]]
+name = "apache/datafusion"
+level = "restrict"
+note = "Fully autonomous agent contributions are not accepted; requires human supervision."
+
+[[repo]]
+name = "apache/iceberg-rust"
+level = "disclose"
+note = "PR template has an AI Disclosure section; rule text is behind a link."
+
+[[repo]]
+name = "ClickHouse/clickhouse-java"
+level = "restrict"
+note = "Welcomes AI and needs no disclosure, BUT says low-effort PRs will be closed and not to use AI to automate. Label corrected from permit after the first run: I had read only the first paragraph."
+
+[[repo]]
+name = "Mirantis/cri-dockerd"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "Adyen/adyen-java-api-library"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "diconium/kebab-krafter"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "tursodatabase/turso"
+level = "restrict"
+note = "Asks external contributors to file issues rather than agent-written fixes; expects understanding."
+
+[[repo]]
+name = "godotengine/godot"
+level = "ban"
+note = "Hidden comment: AI agents must not submit PRs; the human must write substantial code and the whole description. AMBIGUOUS: could be read as restrict."
+
+[[repo]]
+name = "ghostty-org/ghostty"
+level = "restrict"
+note = "Strict rules: disclosure, human must understand, no AI media."
+
+[[repo]]
+name = "curl/curl"
+level = "restrict"
+note = "Accepts AI only if digestible; do not file what you cannot explain without AI."
+
+[[repo]]
+name = "servo/servo"
+level = "unknown"
+note = "No AI statement in the fetched files (the project's policy lives elsewhere)."
+
+[[repo]]
+name = "gentoo/gentoo"
+level = "ban"
+note = "PR template checkbox: the contribution has NOT been created with AI assistance, per the AI policy."
+
+[[repo]]
+name = "llvm/llvm-project"
+level = "unknown"
+note = "No AI statement in the fetched files."
+
+[[repo]]
+name = "python/cpython"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "rust-lang/rust"
+level = "disclose"
+note = "PR template: disclose LLM use; 'not banned, but held to a higher standard'."
+
+[[repo]]
+name = "nodejs/node"
+level = "restrict"
+note = "AI code the contributor has not understood, tested and verified will likely be closed."
+
+[[repo]]
+name = "kubernetes/kubernetes"
+level = "disclose"
+note = "PR template asks to disclose AI usage."
+
+[[repo]]
+name = "tldraw/tldraw"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "mastodon/mastodon"
+level = "unknown"
+note = "Only a link to an AI policy; no rule stated in the fetched files."
+
+[[repo]]
+name = "zed-industries/zed"
+level = "restrict"
+note = "Welcomes LLMs; no autonomous agents; do not use LLMs for communication."
+
+[[repo]]
+name = "astral-sh/uv"
+level = "restrict"
+note = "All AI use must follow the AI policy or the contribution is closed."
+
+[[repo]]
+name = "astral-sh/ruff"
+level = "restrict"
+note = "All AI use must follow the AI policy or the contribution is closed."
+
+[[repo]]
+name = "tokio-rs/tokio"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "serde-rs/serde"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "pola-rs/polars"
+level = "restrict"
+note = "Agents forbidden; disclosure; AI code only for accepted issues; more."
+
+[[repo]]
+name = "duckdb/duckdb"
+level = "restrict"
+note = "AI for coding welcome; AI must not write comments to maintainers."
+
+[[repo]]
+name = "apache/arrow-rs"
+level = "restrict"
+note = "Must own and understand changes and be upfront about AI use."
+
+[[repo]]
+name = "apache/kafka"
+level = "disclose"
+note = "Commit trailer for AI tools; author remains responsible."
+
+[[repo]]
+name = "apache/spark"
+level = "disclose"
+note = "PR template asks about generative AI tooling and a Generated-by line."
+
+[[repo]]
+name = "spring-projects/spring-boot"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "quarkusio/quarkus"
+level = "restrict"
+note = "Welcome with expectations; unacceptable uses listed."
+
+[[repo]]
+name = "hibernate/hibernate-orm"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "elastic/elasticsearch"
+level = "restrict"
+note = "Typically rejects PRs that appear to come directly from an LLM; allows assistance."
+
+[[repo]]
+name = "grafana/grafana"
+level = "restrict"
+note = "Welcome, with must-review/understand/explain duties."
+
+[[repo]]
+name = "hashicorp/terraform"
+level = "restrict"
+note = "Disclose, plus human ownership, no bot accounts, must understand the code."
+
+[[repo]]
+name = "cloudnative-pg/cloudnative-pg"
+level = "unknown"
+note = "Only mentions that a shared guideline covers AI usage; no rule stated."
+
+[[repo]]
+name = "jellyfin/jellyfin"
+level = "disclose"
+note = "PR template: describe how code assistance (e.g. an LLM) was used."
+
+[[repo]]
+name = "NixOS/nixpkgs"
+level = "restrict"
+note = "Responsible person in the loop, must disclose, accountability rules."
+
+[[repo]]
+name = "Homebrew/brew"
+level = "restrict"
+note = "Must disclose, review, and answer maintainers without AI."
+
+[[repo]]
+name = "bevyengine/bevy"
+level = "disclose"
+note = "PR template AI Disclosure section."
+
+[[repo]]
+name = "rust-lang/cargo"
+level = "disclose"
+note = "PR template asks how an LLM was used; follows the rust-lang policy."
+
+[[repo]]
+name = "rust-lang/rust-clippy"
+level = "disclose"
+note = "PR template: disclose LLM use; not banned."
+
+[[repo]]
+name = "vercel/next.js"
+level = "restrict"
+note = "AI encouraged, but external PR descriptions must be written by a human."
+
+[[repo]]
+name = "facebook/react"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "microsoft/vscode"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "pytorch/pytorch"
+level = "restrict"
+note = "AI content must be disclosed and contained; do not paste raw AI text."
+
+[[repo]]
+name = "kysely-org/kysely"
+level = "ban"
+note = "External contributors are not allowed to drive agents in PRs or comments."
+
+[[repo]]
+name = "matplotlib/matplotlib"
+level = "restrict"
+note = "PR description must be in your own words (no AI); AI disclosure section."
+
+[[repo]]
+name = "scikit-learn/scikit-learn"
+level = "restrict"
+note = "Code of conduct policy against low-quality AI contributions and AI comments."
+
+[[repo]]
+name = "numpy/numpy"
+level = "disclose"
+note = "PR template AI Disclosure section, with a link to the policy."
+

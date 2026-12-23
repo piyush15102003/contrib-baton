@@ -260,8 +260,8 @@ graph LR
 
 Status (tick when the phase's "usable after" check passes):
 - [x] Phase 0: Skeleton
-- [ ] Phase 1: Turn tracker (v0.1)
-- [ ] Phase 2: Policy + stack (v0.2)
+- [x] Phase 1: Turn tracker (v0.1)
+- [x] Phase 2: Policy + stack (v0.2)
 - [ ] Phase 3: Issue finder + release (v0.3, launch bar)
 
 ### Phase 0: Skeleton

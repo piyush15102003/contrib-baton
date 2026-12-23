@@ -183,7 +183,7 @@ Plain structs filled by `github::convert`, consumed by `turns`. No GraphQL types
 | `HeadCommit` | `oid: String`, `committed_date`, `suites: Vec<CheckSuite>` | `committed_date` is the committer date, so it moves on rebase and force-push |
 | `CheckSuite` | `id: String` (node ID), `name: String` (workflow name or app slug), `status`, `conclusion: Option<Conclusion>`, `created_at`, `updated_at` | `Conclusion` includes `ActionRequired` |
 | `Turn` | `YourTurn { reason: YourReason, since, since_exact: bool }` · `TheirTurn { reason: TheirReason, since, since_exact: bool }` · `Unknown { missing: String }` | `since_exact = false` when GitHub gives no event time (conflicts use `updated_at`). The report shows "~". |
-| `YourReason` | `Conflict`, `CiFailing { suites: Vec<String> }`, `ChangesRequested { by: String }`, `UnresolvedThreads { count: u32 }`, `NewComment { by: String }`, `Draft` | The order here is the report sort priority |
+| `YourReason` | `Conflict`, `CiFailing { suites: Vec<String> }`, `ChangesRequested { by: String }`, `UnresolvedThreads { count: u32, truncated: bool }`, `NewComment { by: String }`, `Draft` | The order here is the report sort priority |
 | `TheirReason` | `CiApproval`, `AwaitingMerge`, `ReReview`, `AwaitingReview` | |
 
 All timestamps are `chrono::DateTime<Utc>`. GraphQL `DateTime` and `URI` are mapped to `String` in `queries.rs` and parsed in `convert.rs`; a parse failure sets `partial`.
@@ -353,7 +353,7 @@ Hidden test-only override: `CONTRIB_BATON_API_URL`, the GraphQL endpoint used by
 ### 7.1 `turns::classify` (pure, sync)
 
 ```rust
-pub fn classify(pr: &PrSnapshot, me: &str, now: DateTime<Utc>) -> Turn
+pub fn classify(pr: &PrSnapshot, me: &str) -> Turn // no `now`: no rule reads the clock
 ```
 
 `my_last_activity` = latest of:
@@ -372,7 +372,7 @@ Bots are ignored as *people* (rules 3–5) but their CI suites count (rule 2).
 | 1 | `mergeable == Conflicting` | `YourTurn(Conflict)` | `updated_at`, `since_exact = false` |
 | 2 | Any head suite's conclusion is `Failure`, `TimedOut` or `StartupFailure` | `YourTurn(CiFailing{names})` | latest failing suite `updated_at` |
 | 3 | A non-bot reviewer's entry in `opinionated` is `ChangesRequested` with `submitted_at > my_last_activity` | `YourTurn(ChangesRequested{by})` | that `submitted_at` |
-| 4 | Count of unresolved threads whose `last_author` is someone else and not a bot is > 0 | `YourTurn(UnresolvedThreads{count})` | latest such `last_at` |
+| 4 | Count of unresolved threads whose `last_author` is someone else, not a bot, **and whose `last_at > my_last_activity`** is > 0 | `YourTurn(UnresolvedThreads{count, truncated})` | latest such `last_at` |
 | 5 | The latest non-bot entry in `comments` or `commented` by someone else is newer than `my_last_activity` | `YourTurn(NewComment{by})` | its time |
 | 6 | `is_draft` | `YourTurn(Draft)` | `my_last_activity` |
 | 7 | Any head suite's conclusion is `ActionRequired` | `TheirTurn(CiApproval)` | earliest such suite `created_at` |
@@ -460,7 +460,7 @@ impl Store {
     pub fn pending_approvals(&self) -> Vec<PendingApproval>;   // hours IS NULL
     pub fn upsert_pending(&self, suite_id, repo, pr, started_at, now);
     pub fn resolve_approval(&self, suite_id, hours, now);
-    pub fn approval_median(&self, repo: &str) -> Option<f64>; // None if < 5 samples; median computed in Rust
+    pub fn approval_median(&self, repo: &str) -> Option<ObservedWait>; // {median_hours, samples} // None if < 5 samples; median computed in Rust
     pub fn last_runs(&self, n: usize) -> Vec<RunSummary>;      // doctor (S-43)
 }
 ```
@@ -730,6 +730,15 @@ There are no user roles; it's a single-user local tool. What the token can see d
 | # | Question | Decider | Blocks |
 |---|---|---|---|
 | Q1 | If GraphQL doesn't expose `ACTION_REQUIRED` on check suites, do we add the REST GET fallback, or accept that limbo PRs show as AwaitingReview? | maintainer, after the live check | closing Phase 1 (R2) |
+
+**Q1 answered 2026-12-23: GraphQL does expose it.** `checkSuites.nodes[].conclusion` returned `ACTION_REQUIRED` for all 8 workflow suites on apache/datafusion#27837 (fixture `crates/core/tests/fixtures/action_required.json`). No REST fallback is needed; S-46's risk did not materialise.
+
+### Deviations found while building Phase 1
+- **Rule 4 needed the `last_at > my_last_activity` test** (found by the live check). Without it, DataFusion #27837 showed as *your turn* for 4 threads the reviewer opened *before* the author pushed a fix, because reviewers often never click Resolve. Rules 3 and 5 already compared against my activity; rule 4 now agrees with them. Cases 21-23 in `turns_cases.rs` pin it.
+- `classify` dropped the `now` parameter; `UnresolvedThreads` gained `truncated` (to print `50+`); `approval_median` returns `ObservedWait` so the report can show `n`.
+- `checkSuites` also requests `totalCount`, so more suites than fetched marks the PR partial.
+- `record_seen` counts an item as `New` only if an earlier run was `complete` or `partial`.
+- A `CHANGES_REQUESTED` review with no `submitted_at` (pending) is ignored by both rule 3 and rule 9 (found by an extra test).
 
 ## 14. Definition of Done
 

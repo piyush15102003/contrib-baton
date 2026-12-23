@@ -1,0 +1,737 @@
+{
+ "apache/datafusion": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "d26efea416f9e0523bd8bc8011751ca42fa761eb",
+   "bytes": 433,
+   "url": "https://github.com/apache/datafusion/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "b83ae18b5fc7925e0c7883bd68b8feefa9d215f0",
+   "bytes": 603,
+   "url": "https://github.com/apache/datafusion/blob/main/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "bdcabb8debf4d8e58da91a3b57c255af16bf598d",
+   "bytes": 2279,
+   "url": "https://github.com/apache/datafusion/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "apache/iceberg-rust": {
+  "CONTRIBUTING.md": {
+   "oid": "ac20b1e4bc12e9e6c2b64ad5de8ffad96345e71c",
+   "bytes": 7823,
+   "url": "https://github.com/apache/iceberg-rust/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "543bb521a622bd8dcbb72af35d6255db5b6c5422",
+   "bytes": 840,
+   "url": "https://github.com/apache/iceberg-rust/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "ClickHouse/clickhouse-java": {
+  "AI_POLICY.md": {
+   "oid": "ccb13153702b39364135b6d5436d046d741f8a37",
+   "bytes": 2355,
+   "url": "https://github.com/ClickHouse/clickhouse-java/blob/main/AI_POLICY.md"
+  },
+  "CODE_OF_CONDUCT.md": {
+   "oid": "6d5f508fde1beef05ec2083078c66c0dd9086517",
+   "bytes": 4787,
+   "url": "https://github.com/ClickHouse/clickhouse-java/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "1c4b5aa4d1b2dd614455937b3777590a1462b657",
+   "bytes": 12995,
+   "url": "https://github.com/ClickHouse/clickhouse-java/blob/main/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "af9a82f6a77451140657cfa3440fb47f5d47b966",
+   "bytes": 880,
+   "url": "https://github.com/ClickHouse/clickhouse-java/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "Mirantis/cri-dockerd": {
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "4030f6fe7d82d4a78fe30cfa9c959eedce2249ed",
+   "bytes": 42,
+   "url": "https://github.com/Mirantis/cri-dockerd/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "Adyen/adyen-java-api-library": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "17a0592cd1d597fe4bf3e75caa89fcc5c8713a66",
+   "bytes": 3349,
+   "url": "https://github.com/Adyen/adyen-java-api-library/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "a24156f3bc185b237b89e3c29f398753fda0a29d",
+   "bytes": 883,
+   "url": "https://github.com/Adyen/adyen-java-api-library/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "63989284b2b1afefb8f7ffbbc19038a2fca0aea5",
+   "bytes": 213,
+   "url": "https://github.com/Adyen/adyen-java-api-library/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "diconium/kebab-krafter": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "c38bc07e755be778d27c2117d15fc39b7225a290",
+   "bytes": 3379,
+   "url": "https://github.com/diconium/kebab-krafter/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "ac2473f8db913119d71dc929c0e052c8b72c85a4",
+   "bytes": 650,
+   "url": "https://github.com/diconium/kebab-krafter/blob/main/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "42ab1aca35041479bb993120312a377880a3718e",
+   "bytes": 1081,
+   "url": "https://github.com/diconium/kebab-krafter/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "tursodatabase/turso": {
+  "CONTRIBUTING.md": {
+   "oid": "219227da01cdd1b63e6a627caff02a3526cf63b6",
+   "bytes": 27986,
+   "url": "https://github.com/tursodatabase/turso/blob/main/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "1aa62985e11b5b8654f13c4677ae3a5265389582",
+   "bytes": 1664,
+   "url": "https://github.com/tursodatabase/turso/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "godotengine/godot": {
+  "CONTRIBUTING.md": {
+   "oid": "372c32018a556e94c302bd892509da0eba9c101f",
+   "bytes": 11447,
+   "url": "https://github.com/godotengine/godot/blob/master/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "a500c3c5acd8a28b6a20e2603937a7aa2b825497",
+   "bytes": 730,
+   "url": "https://github.com/godotengine/godot/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "ghostty-org/ghostty": {
+  "AI_POLICY.md": {
+   "oid": "ab878c41e2e8d6a2006a6161992b2890ee757bea",
+   "bytes": 2989,
+   "url": "https://github.com/ghostty-org/ghostty/blob/main/AI_POLICY.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "bdcf376a459e80bfbfc4ed8318b9d99c395929bc",
+   "bytes": 8689,
+   "url": "https://github.com/ghostty-org/ghostty/blob/main/CONTRIBUTING.md"
+  }
+ },
+ "curl/curl": {
+  ".github/CONTRIBUTING.md": {
+   "oid": "6121de5b8be026bd04cfd64dc170328a67265206",
+   "bytes": 514,
+   "url": "https://github.com/curl/curl/blob/master/.github/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "34e39a217218bea76bea54b271ec1b97bf9249a3",
+   "bytes": 369,
+   "url": "https://github.com/curl/curl/blob/master/.github/pull_request_template.md"
+  },
+  "docs/CODE_OF_CONDUCT.md": {
+   "oid": "f42fd493d05921fc8d4aa33c2cd7148c70265899",
+   "bytes": 1678,
+   "url": "https://github.com/curl/curl/blob/master/docs/CODE_OF_CONDUCT.md"
+  }
+ },
+ "servo/servo": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "75e1e0105b1fc06b1070a0d9f67e7922d4bafef2",
+   "bytes": 734,
+   "url": "https://github.com/servo/servo/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "e80d3790dbf22357275b2314d17152055cb1a035",
+   "bytes": 130,
+   "url": "https://github.com/servo/servo/blob/main/CONTRIBUTING.md"
+  },
+  "PULL_REQUEST_TEMPLATE.md": {
+   "oid": "aad8a23551902f154e805a74ce6e690a1c18c8f4",
+   "bytes": 340,
+   "url": "https://github.com/servo/servo/blob/main/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "gentoo/gentoo": {
+  ".github/pull_request_template.md": {
+   "oid": "345edd52b18b8aca3aa60518f9a39d1d3ac6ad3b",
+   "bytes": 736,
+   "url": "https://github.com/gentoo/gentoo/blob/master/.github/pull_request_template.md"
+  }
+ },
+ "llvm/llvm-project": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "4f3ac653e6e9d57c045cffa6d09533245d1a875c",
+   "bytes": 239,
+   "url": "https://github.com/llvm/llvm-project/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "646d709a694d4f6560a0934139423cd0f9dcbf2d",
+   "bytes": 638,
+   "url": "https://github.com/llvm/llvm-project/blob/main/CONTRIBUTING.md"
+  }
+ },
+ "python/cpython": {
+  ".github/CONTRIBUTING.rst": {
+   "oid": "94b67ce3dbe3414f449b95dd313d318a19ba3475",
+   "bytes": 2262,
+   "url": "https://github.com/python/cpython/blob/main/.github/CONTRIBUTING.rst"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "03ea959ca14e282c6f7683f46520a139049e9409",
+   "bytes": 687,
+   "url": "https://github.com/python/cpython/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "rust-lang/rust": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "e3708bc485399fd42b32c6a1c24491771afa1a04",
+   "bytes": 131,
+   "url": "https://github.com/rust-lang/rust/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "08b0cdc34ff3a6d7e0bc49686aa2138aa4f8f406",
+   "bytes": 3114,
+   "url": "https://github.com/rust-lang/rust/blob/main/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "8abe1d818de1cc1eea07968073f936436b32ea32",
+   "bytes": 1231,
+   "url": "https://github.com/rust-lang/rust/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "nodejs/node": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "d724027fd9aadb9987b8213c66e78de32c31e042",
+   "bytes": 203,
+   "url": "https://github.com/nodejs/node/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "28d787a9cb2e69a5ae6b71f946971f76ea2eb984",
+   "bytes": 4725,
+   "url": "https://github.com/nodejs/node/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "3950bc702eb58b517ec9ef5103098e46ea1ee4f0",
+   "bytes": 1933,
+   "url": "https://github.com/nodejs/node/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "kubernetes/kubernetes": {
+  "CONTRIBUTING.md": {
+   "oid": "792dbf770585ea45c15dfa81b3062e073010676f",
+   "bytes": 525,
+   "url": "https://github.com/kubernetes/kubernetes/blob/master/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "dbe24b8edee723d5b22a38b87ea89b9c7ed8995a",
+   "bytes": 2696,
+   "url": "https://github.com/kubernetes/kubernetes/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "tldraw/tldraw": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "ba43acdbf1f8979d9abcf5e88711555ed0cc9aba",
+   "bytes": 3347,
+   "url": "https://github.com/tldraw/tldraw/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "2eca93be365b56b75c1de2722fe8c03f81e27758",
+   "bytes": 793,
+   "url": "https://github.com/tldraw/tldraw/blob/main/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "2f68627f6d893ec0b17cd73212cc1f66a2e1b3d7",
+   "bytes": 331,
+   "url": "https://github.com/tldraw/tldraw/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "mastodon/mastodon": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "bce574d47c15393e80683732ae69dc832692d0ee",
+   "bytes": 8537,
+   "url": "https://github.com/mastodon/mastodon/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "b2f4165615dc6c0961a453ba065eacc65ba5f925",
+   "bytes": 3907,
+   "url": "https://github.com/mastodon/mastodon/blob/main/CONTRIBUTING.md"
+  }
+ },
+ "zed-industries/zed": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "8d064b64f5bcacfba59f28e0d2785a5740651049",
+   "bytes": 142,
+   "url": "https://github.com/zed-industries/zed/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "a80791c97d6ae3906727b3e58c24bf38208f5df2",
+   "bytes": 6459,
+   "url": "https://github.com/zed-industries/zed/blob/main/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "c8f3e56f37a384bbd24bd3a3396e827083994f41",
+   "bytes": 649,
+   "url": "https://github.com/zed-industries/zed/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "astral-sh/uv": {
+  "CONTRIBUTING.md": {
+   "oid": "b1d3cdbe968285da4824aac048eaa381ffd359d1",
+   "bytes": 12700,
+   "url": "https://github.com/astral-sh/uv/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "df8213b0a61c649ccc4ce73727fbdd0ab7ac4bfe",
+   "bytes": 424,
+   "url": "https://github.com/astral-sh/uv/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "astral-sh/ruff": {
+  "CONTRIBUTING.md": {
+   "oid": "2d0ed5e6af69d0c9c884511ae70e4ea4cc0330a8",
+   "bytes": 54832,
+   "url": "https://github.com/astral-sh/ruff/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "7d6bcaa2e2788fa33245e1f3514571723094b4ca",
+   "bytes": 836,
+   "url": "https://github.com/astral-sh/ruff/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "tokio-rs/tokio": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "3a11057ae3f655b46faefb030ff40ba4c0438216",
+   "bytes": 361,
+   "url": "https://github.com/tokio-rs/tokio/blob/master/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "1d9b3325a692b0af7f0daab166ce413a1c39001b",
+   "bytes": 1795,
+   "url": "https://github.com/tokio-rs/tokio/blob/master/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "88b6ca21798506da7f5ba4b02cef8bbd514c06b8",
+   "bytes": 595,
+   "url": "https://github.com/tokio-rs/tokio/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "serde-rs/serde": {
+  "CONTRIBUTING.md": {
+   "oid": "f63646b6e36f7b2d519a6653925a32c7d90573e8",
+   "bytes": 2024,
+   "url": "https://github.com/serde-rs/serde/blob/master/CONTRIBUTING.md"
+  }
+ },
+ "pola-rs/polars": {
+  "AI_POLICY.md": {
+   "oid": "6529289c717021819efd84a3c25dc27e91bd8592",
+   "bytes": 2919,
+   "url": "https://github.com/pola-rs/polars/blob/main/AI_POLICY.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "175df57e8064672865ab53b411e1f6fe83824064",
+   "bytes": 320,
+   "url": "https://github.com/pola-rs/polars/blob/main/CONTRIBUTING.md"
+  },
+  ".github/CODE_OF_CONDUCT.md": {
+   "oid": "12a6354d20afd7b80d916f5acb142b6545fa4537",
+   "bytes": 3364,
+   "url": "https://github.com/pola-rs/polars/blob/main/.github/CODE_OF_CONDUCT.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "742d7a3248bc78d68ad20e688e84c4c211850cbf",
+   "bytes": 926,
+   "url": "https://github.com/pola-rs/polars/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "duckdb/duckdb": {
+  "AI_POLICY.md": {
+   "oid": "5b5410adf1affca805840b548714d2bb09c1be65",
+   "bytes": 2248,
+   "url": "https://github.com/duckdb/duckdb/blob/main/AI_POLICY.md"
+  },
+  "CODE_OF_CONDUCT.md": {
+   "oid": "fc62b5b56d01f3ea27bc96cb0545483f16a018cb",
+   "bytes": 1353,
+   "url": "https://github.com/duckdb/duckdb/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "61698eacf343b8e1cdb45cfd2a5eb99fc82253d4",
+   "bytes": 10934,
+   "url": "https://github.com/duckdb/duckdb/blob/main/CONTRIBUTING.md"
+  }
+ },
+ "apache/arrow-rs": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "3608979a1da3372e901204ad07632bb1150a07cd",
+   "bytes": 440,
+   "url": "https://github.com/apache/arrow-rs/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "41628be08f34146ff1c9c61b1eab466d8d4491a9",
+   "bytes": 14727,
+   "url": "https://github.com/apache/arrow-rs/blob/main/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "38a0fe8fd9af3c0d6d0e69e3ba2619537a7fc516",
+   "bytes": 2751,
+   "url": "https://github.com/apache/arrow-rs/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "apache/kafka": {
+  "CONTRIBUTING.md": {
+   "oid": "63c8f4c0af378b102b205e7005fc0c30570e3196",
+   "bytes": 1414,
+   "url": "https://github.com/apache/kafka/blob/trunk/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "7170d1804c370d53a6c2753b92e9e6b600f09fd9",
+   "bytes": 582,
+   "url": "https://github.com/apache/kafka/blob/trunk/.github/pull_request_template.md"
+  }
+ },
+ "apache/spark": {
+  "CONTRIBUTING.md": {
+   "oid": "925a7457fd65661cb5fa2ef025278a5c1855e76e",
+   "bytes": 997,
+   "url": "https://github.com/apache/spark/blob/master/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE": {
+   "oid": "c8f6b9a65abea84d25774457d633e672551ce6fe",
+   "bytes": 3602,
+   "url": "https://github.com/apache/spark/blob/master/.github/PULL_REQUEST_TEMPLATE"
+  }
+ },
+ "spring-projects/spring-boot": {
+  "CONTRIBUTING.adoc": {
+   "oid": "9ccb8fea3b8138b7c02aed8b36bb8a415290a5a5",
+   "bytes": 4100,
+   "url": "https://github.com/spring-projects/spring-boot/blob/main/CONTRIBUTING.adoc"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "8ef2b756d14ba1de92ecff984b9c5c06b4be3841",
+   "bytes": 1257,
+   "url": "https://github.com/spring-projects/spring-boot/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "quarkusio/quarkus": {
+  "AI_POLICY.md": {
+   "oid": "2fe8a3c9f97a1f00518d3205901792db5c03cc90",
+   "bytes": 3027,
+   "url": "https://github.com/quarkusio/quarkus/blob/main/AI_POLICY.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "258e27cc13063d5347670f0affaaf48a3af4a74f",
+   "bytes": 47825,
+   "url": "https://github.com/quarkusio/quarkus/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "52c15ad792dd82ae66ac5e789ed424e7b60daf18",
+   "bytes": 660,
+   "url": "https://github.com/quarkusio/quarkus/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "hibernate/hibernate-orm": {
+  "CONTRIBUTING.md": {
+   "oid": "c5cbdaeae9cf1b02f475d3983a74bdb81fe0d609",
+   "bytes": 8214,
+   "url": "https://github.com/hibernate/hibernate-orm/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "27d1e2b1c8efcf0f75437c2b3c9f6a64848bcab4",
+   "bytes": 782,
+   "url": "https://github.com/hibernate/hibernate-orm/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "elastic/elasticsearch": {
+  "CONTRIBUTING.md": {
+   "oid": "24a47797b5fae0ecb93516259c3fdfbe91a1d06d",
+   "bytes": 51159,
+   "url": "https://github.com/elastic/elasticsearch/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "ae934e1be58867fdee11fff9931af3e795ebd61c",
+   "bytes": 1115,
+   "url": "https://github.com/elastic/elasticsearch/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "grafana/grafana": {
+  "AI_POLICY.md": {
+   "oid": "dc39d1af285b9cfdc21d1ad95e45526783d94eeb",
+   "bytes": 4313,
+   "url": "https://github.com/grafana/grafana/blob/main/AI_POLICY.md"
+  },
+  "CODE_OF_CONDUCT.md": {
+   "oid": "ac296aad9558b03a7c48f07471ed1e1a074560ce",
+   "bytes": 3253,
+   "url": "https://github.com/grafana/grafana/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "4f4c91c7e13d6d2e0adee6671384b62dba098d03",
+   "bytes": 10809,
+   "url": "https://github.com/grafana/grafana/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "116beb08dafb04753d99bb1ce1c2eb6db71c80f6",
+   "bytes": 2223,
+   "url": "https://github.com/grafana/grafana/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "hashicorp/terraform": {
+  ".github/CODE_OF_CONDUCT.md": {
+   "oid": "0c8b092c43187f57bc9dade8e40032816ccf8065",
+   "bytes": 214,
+   "url": "https://github.com/hashicorp/terraform/blob/main/.github/CODE_OF_CONDUCT.md"
+  },
+  ".github/CONTRIBUTING.md": {
+   "oid": "0711cac51af6b7feed6879fb78c86134bff06ffb",
+   "bytes": 33587,
+   "url": "https://github.com/hashicorp/terraform/blob/main/.github/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "877e36f184107c5e5de8a89e286d384f93da9527",
+   "bytes": 1401,
+   "url": "https://github.com/hashicorp/terraform/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "cloudnative-pg/cloudnative-pg": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "795b9abc2b4491e718b631abcfc95842cef70ebe",
+   "bytes": 191,
+   "url": "https://github.com/cloudnative-pg/cloudnative-pg/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "086713aeb22faf69cbcd82100bb641fd55428b7f",
+   "bytes": 610,
+   "url": "https://github.com/cloudnative-pg/cloudnative-pg/blob/main/CONTRIBUTING.md"
+  }
+ },
+ "jellyfin/jellyfin": {
+  ".github/pull_request_template.md": {
+   "oid": "d6833ea2be26d618f837a25eb783acf0b16c2f15",
+   "bytes": 621,
+   "url": "https://github.com/jellyfin/jellyfin/blob/master/.github/pull_request_template.md"
+  }
+ },
+ "NixOS/nixpkgs": {
+  "CONTRIBUTING.md": {
+   "oid": "5fde15a801343a19851db9131d8133b097de961d",
+   "bytes": 57356,
+   "url": "https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "7ca0eee84554f64d48b7342dd37eb3bb86dab34d",
+   "bytes": 2668,
+   "url": "https://github.com/NixOS/nixpkgs/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "Homebrew/brew": {
+  "CONTRIBUTING.md": {
+   "oid": "05e9150b73c804b3b0d583e938d723ff1fb6646f",
+   "bytes": 2640,
+   "url": "https://github.com/Homebrew/brew/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "b52098110417b28c10e1516606509f0bca6b77fb",
+   "bytes": 1491,
+   "url": "https://github.com/Homebrew/brew/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "bevyengine/bevy": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "5774b6aad45a9645d4ab3147ddea2c9fbe854719",
+   "bytes": 5081,
+   "url": "https://github.com/bevyengine/bevy/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "c23b604f979140638031aaa2be9d76ed65d9bad4",
+   "bytes": 261,
+   "url": "https://github.com/bevyengine/bevy/blob/main/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "b0860562c3dddf54cf971702b162180bdf94918c",
+   "bytes": 1067,
+   "url": "https://github.com/bevyengine/bevy/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "rust-lang/cargo": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "e3708bc485399fd42b32c6a1c24491771afa1a04",
+   "bytes": 131,
+   "url": "https://github.com/rust-lang/cargo/blob/master/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "8cde956c3a21c7ca98f267838271c92c256813ab",
+   "bytes": 1149,
+   "url": "https://github.com/rust-lang/cargo/blob/master/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "a6da2e57849ab5e8626086fba5dc8b7df1175b16",
+   "bytes": 375,
+   "url": "https://github.com/rust-lang/cargo/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "rust-lang/rust-clippy": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "133072e0586b46ed53d53c9d2f89d97df47edf52",
+   "bytes": 140,
+   "url": "https://github.com/rust-lang/rust-clippy/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "d5a564c3f7a672e1ff2d030f710de5f7bcdd7adf",
+   "bytes": 14473,
+   "url": "https://github.com/rust-lang/rust-clippy/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "b85726107bf748a0911bbc260fda2ab5a1280c4d",
+   "bytes": 1996,
+   "url": "https://github.com/rust-lang/rust-clippy/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "vercel/next.js": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "6714bc34d2f244d5aa2ab3d63d2617b856a34054",
+   "bytes": 3298,
+   "url": "https://github.com/vercel/next.js/blob/canary/CODE_OF_CONDUCT.md"
+  },
+  "contributing.md": {
+   "oid": "714826445e4024a7134191ec7a0b6752ac2fb749",
+   "bytes": 2996,
+   "url": "https://github.com/vercel/next.js/blob/canary/contributing.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "d920aa3aecba702d04cd7da6dc0427339086d1b3",
+   "bytes": 2376,
+   "url": "https://github.com/vercel/next.js/blob/canary/.github/pull_request_template.md"
+  }
+ },
+ "facebook/react": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "08b500a221857ec3f451338e80b4a9ab1173a1af",
+   "bytes": 3541,
+   "url": "https://github.com/react/react/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "cab51e7531c3a42a490296ad5f995b5d0737700a",
+   "bytes": 730,
+   "url": "https://github.com/react/react/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "0b83ce742cf7901f4502337e4860b332376c26dd",
+   "bytes": 1712,
+   "url": "https://github.com/react/react/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "microsoft/vscode": {
+  "CONTRIBUTING.md": {
+   "oid": "70f12d479f7df7461fa414cf5721444d9a341409",
+   "bytes": 6129,
+   "url": "https://github.com/microsoft/vscode/blob/main/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "5335e645320c86692b084251480e8af18cb1e5c6",
+   "bytes": 344,
+   "url": "https://github.com/microsoft/vscode/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "pytorch/pytorch": {
+  "AI_POLICY.md": {
+   "oid": "d48b9800742338837e2f47123fe2946228aeda59",
+   "bytes": 1915,
+   "url": "https://github.com/pytorch/pytorch/blob/main/AI_POLICY.md"
+  },
+  "CODE_OF_CONDUCT.md": {
+   "oid": "b91e23b17c023f10a34c7973c6f8614eed61ad1f",
+   "bytes": 3343,
+   "url": "https://github.com/pytorch/pytorch/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "64f90bf53f238fb231eeeada9ef0878afe831471",
+   "bytes": 91563,
+   "url": "https://github.com/pytorch/pytorch/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "dbe1be91fde70d5fe0d631dcfc7dece82511caac",
+   "bytes": 1536,
+   "url": "https://github.com/pytorch/pytorch/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "kysely-org/kysely": {
+  "AI_POLICY.md": {
+   "oid": "4a9218d8da6f1e1bfd8563ac7b52d59733f336c4",
+   "bytes": 1395,
+   "url": "https://github.com/kysely-org/kysely/blob/master/AI_POLICY.md"
+  },
+  "CODE_OF_CONDUCT.md": {
+   "oid": "5503252b4b0c508581f8bf64e51fe7920e01b16b",
+   "bytes": 9065,
+   "url": "https://github.com/kysely-org/kysely/blob/master/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "b73d8dd8dc59160ee40b3da00d37006a197a91e4",
+   "bytes": 9600,
+   "url": "https://github.com/kysely-org/kysely/blob/master/CONTRIBUTING.md"
+  }
+ },
+ "matplotlib/matplotlib": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "8fbbe8e7d6f3499767b589c2cae7e869394ac0ae",
+   "bytes": 195,
+   "url": "https://github.com/matplotlib/matplotlib/blob/main/CODE_OF_CONDUCT.md"
+  },
+  ".github/CONTRIBUTING.md": {
+   "oid": "cb27bbf19d4624d3ef9371d3f46a2a94dd9f7d4e",
+   "bytes": 83,
+   "url": "https://github.com/matplotlib/matplotlib/blob/main/.github/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "2c9342dd25cc4d24105ce7c7cb8dc4bfe28677e7",
+   "bytes": 1393,
+   "url": "https://github.com/matplotlib/matplotlib/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "scikit-learn/scikit-learn": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "93bb8a23577babf1dd7082336b6f270a5cfb7f3d",
+   "bytes": 1681,
+   "url": "https://github.com/scikit-learn/scikit-learn/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "9ef34c26c0802f1b1648f92dee3d472d9e3bbf5f",
+   "bytes": 1843,
+   "url": "https://github.com/scikit-learn/scikit-learn/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "b9fe7902ad04b8b50708ceb9b17489eb3ae35976",
+   "bytes": 2152,
+   "url": "https://github.com/scikit-learn/scikit-learn/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "numpy/numpy": {
+  "CONTRIBUTING.rst": {
+   "oid": "15e8f7546cc25ddad898603bd3eb7781522c5370",
+   "bytes": 826,
+   "url": "https://github.com/numpy/numpy/blob/main/CONTRIBUTING.rst"
+  },
+  ".github/CONTRIBUTING.md": {
+   "oid": "8f16950f765e4cb867073d40d4b3fea9294c1bd4",
+   "bytes": 1660,
+   "url": "https://github.com/numpy/numpy/blob/main/.github/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "07403042dbe4709c7234f68576f1e7aa6ec803af",
+   "bytes": 1649,
+   "url": "https://github.com/numpy/numpy/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ }
+}

@@ -1,0 +1,106 @@
+# Every open PR authored by one user, with just enough to decide whose turn it is.
+# $q is "is:pr is:open archived:false author:{login} sort:created-asc". Created-ascending
+# order is stable while paging; `updated` order shifts between pages and can skip PRs.
+#
+# Cost (GitHub charges by the REQUESTED limits, not by results returned): about 28 points
+# per page of 50, however many PRs come back. See docs/lld/turn-tracker.md section 6.2.
+query SearchOpenPrs($q: String!, $after: String) {
+  rateLimit {
+    cost
+    remaining
+    resetAt
+  }
+  search(type: ISSUE, query: $q, first: 50, after: $after) {
+    issueCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    nodes {
+      __typename
+      ... on PullRequest {
+        number
+        title
+        url
+        isDraft
+        createdAt
+        updatedAt
+        mergeable
+        reviewDecision
+        repository {
+          nameWithOwner
+        }
+        latestOpinionatedReviews(first: 20) {
+          totalCount
+          nodes {
+            author {
+              __typename
+              login
+            }
+            state
+            submittedAt
+          }
+        }
+        reviews(last: 10, states: [COMMENTED]) {
+          nodes {
+            author {
+              __typename
+              login
+            }
+            submittedAt
+          }
+        }
+        reviewThreads(first: 50) {
+          totalCount
+          nodes {
+            isResolved
+            comments(last: 1) {
+              nodes {
+                author {
+                  __typename
+                  login
+                }
+                createdAt
+              }
+            }
+          }
+        }
+        comments(last: 10) {
+          nodes {
+            author {
+              __typename
+              login
+            }
+            createdAt
+          }
+        }
+        commits(last: 1) {
+          nodes {
+            commit {
+              oid
+              committedDate
+              checkSuites(first: 20) {
+                totalCount
+                nodes {
+                  id
+                  status
+                  conclusion
+                  createdAt
+                  updatedAt
+                  app {
+                    slug
+                  }
+                  workflowRun {
+                    workflow {
+                      name
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

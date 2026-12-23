@@ -1,0 +1,89 @@
+---
+source: crates/cli/src/render.rs
+expression: body(&html)
+---
+
+<header>
+  <h1>Whose turn is it?</h1>
+  <p>octocat · generated 2026-12-10 12:00 UTC</p>
+</header>
+
+
+
+
+<section>
+  <h2>Your turn <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">Nothing waiting on you.</p>
+  
+</section>
+
+<section>
+  <h2>Their turn <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">Nothing waiting on others.</p>
+  
+</section>
+
+
+
+<section>
+  <h2>Claim now <span class="count">(3)</span></h2>
+  
+  
+  <ul class="rows">
+    
+    <li>
+      <div class="ref">acme/widgets#7</div>
+      <div class="title"><span class="score" title="score out of 100">90</span><span class="lvl permit">PERMIT</span><a href="https://github.com/acme/widgets/issues/7">Crash on empty input</a></div>
+      <div class="meta">you have merged PRs here · good first issue</div>
+      <table class="terms">
+        <tr><td>freshness</td><td>0.96</td><td>opened 3h ago</td></tr><tr><td>maintainer activity</td><td>0.95</td><td>last push to the repo 24h ago</td></tr><tr><td>review speed</td><td>0.87</td><td>median outside PR merged in 1.5 days (n=4)</td></tr><tr><td>outside merge rate</td><td>0.75</td><td>6 of 8 outside PRs merged</td></tr>
+      </table>
+      
+    </li>
+    
+    <li>
+      <div class="ref">acme/ai-rules#9</div>
+      <div class="title"><span class="score" title="score out of 100">83</span><span class="lvl restrict">RESTRICT</span><a href="https://github.com/acme/ai-rules/issues/9">Typo in docs</a></div>
+      <div class="meta">you have merged PRs here · good first issue · score from 2 of 4 inputs</div>
+      <table class="terms">
+        <tr><td>freshness</td><td>0.75</td><td>opened 20h ago</td></tr><tr><td>maintainer activity</td><td>0.95</td><td>last push to the repo 24h ago</td></tr><tr><td>review speed</td><td>no data</td><td></td></tr><tr><td>outside merge rate</td><td>no data</td><td></td></tr>
+      </table>
+      <div class="meta">This repo restricts AI-assisted contributions: read its policy first.</div>
+    </li>
+    
+    <li>
+      <div class="ref">acme/db#41</div>
+      <div class="title"><span class="score" title="score out of 100">53</span><span class="lvl unknown">NOT CHECKED</span><a href="https://github.com/acme/db/issues/41">Support LIMIT in subqueries</a></div>
+      <div class="meta">Rust good-first/help-wanted · good first issue · score from 2 of 4 inputs</div>
+      <table class="terms">
+        <tr><td>freshness</td><td>0.24</td><td>opened 4d ago</td></tr><tr><td>maintainer activity</td><td>0.95</td><td>last push to the repo 24h ago</td></tr><tr><td>review speed</td><td>no data</td><td></td></tr><tr><td>outside merge rate</td><td>no data</td><td></td></tr>
+      </table>
+      <div class="meta">The AI policy of this repo could not be checked. Read its CONTRIBUTING yourself.</div><div class="meta">@someone said they would work on it 45 days ago; ask before starting.</div>
+    </li>
+    
+  </ul>
+  
+  <p class="meta">Looked at 34 open issues; skipped 4 assigned, 2 claimed, 1 linked open PR; 3 hidden because the repo bans AI-assisted contributions ([issues] show_banned = true shows them); 9 more below the cut-off ([issues] max).</p>
+</section>
+
+
+<section>
+  <h2>Repo policies <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">No repos to check yet. Open a PR, or list repos under [watch] in config.toml.</p>
+  
+</section>
+
+
+
+<footer>
+  
+  <p>29 GraphQL points used. Read-only: contrib-baton never posts or changes anything on GitHub.</p>
+</footer>
+</body>
+</html>

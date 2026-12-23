@@ -1,0 +1,68 @@
+---
+source: crates/cli/src/render.rs
+expression: body(&html)
+---
+
+<header>
+  <h1>Whose turn is it?</h1>
+  <p>octocat · generated 2026-12-10 17:30 UTC+05:30</p>
+</header>
+
+
+<p class="note">Private repos not included: token lacks scope `repo`</p>
+
+
+
+<section>
+  <h2>Your turn <span class="count">(0)</span></h2>
+  
+  <p class="banner">Incomplete: fetched 100 of 143 PRs — rate limited, resets 15:30</p>
+  
+  
+  <p class="empty">Nothing waiting on you.</p>
+  
+</section>
+
+<section>
+  <h2>Their turn <span class="count">(1)</span></h2>
+  
+  <p class="banner">Incomplete: fetched 100 of 143 PRs — rate limited, resets 15:30</p>
+  
+  
+  <ul class="rows">
+    
+    <li>
+      <div class="ref">acme/widgets#1</div>
+      <div class="title"><a href="https://github.com/acme/widgets/pull/1">Only one fetched</a></div>
+      <div class="meta">
+        
+        
+        
+        waiting for review · waiting 5h
+        
+      </div>
+    </li>
+    
+  </ul>
+  
+</section>
+
+
+
+
+<section>
+  <h2>Repo policies <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">No repos to check yet. Open a PR, or list repos under [watch] in config.toml.</p>
+  
+</section>
+
+
+
+<footer>
+  
+  <p>29 GraphQL points used. Read-only: contrib-baton never posts or changes anything on GitHub.</p>
+</footer>
+</body>
+</html>

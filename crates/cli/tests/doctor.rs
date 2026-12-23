@@ -64,7 +64,7 @@ async fn a_healthy_setup_passes_and_prints_every_check() {
     );
     assert!(text.contains("octocat"), "{text}");
     assert!(text.contains("4,983 / 5,000 points, resets"), "{text}");
-    assert!(text.contains("schema v1, 0 runs"), "{text}");
+    assert!(text.contains("schema v3, 0 runs"), "{text}");
     assert!(text.contains("config"), "{text}");
     assert!(
         !text.contains(SECRET),
@@ -232,7 +232,7 @@ async fn previous_runs_are_listed_newest_first() {
     let text = out(&output);
 
     assert!(output.status.success(), "{text}");
-    assert!(text.contains("schema v1, 2 runs"), "{text}");
+    assert!(text.contains("schema v3, 2 runs"), "{text}");
     let newest = text.find("#2 ").expect(&text);
     let oldest = text.find("#1 ").expect(&text);
     assert!(newest < oldest, "newest run must come first:\n{text}");
@@ -257,14 +257,28 @@ async fn a_corrupt_cache_is_reset_with_a_warning_and_doctor_still_passes() {
 }
 
 #[test]
-fn running_with_no_arguments_prints_usage_and_does_not_touch_the_network() {
+fn running_with_no_arguments_is_the_run_command_and_fails_cleanly_without_a_token() {
+    // `run` is the default command, so this would hit the real GitHub if the environment
+    // leaked through. Isolate it completely: no token variables, no `gh` on PATH, temp home.
+    let home = tempfile::tempdir().unwrap();
+    let empty_path = tempfile::tempdir().unwrap();
     let output = Command::cargo_bin("contrib-baton")
         .unwrap()
+        .env("CONTRIB_BATON_HOME", home.path())
+        .env("CONTRIB_BATON_API_URL", "http://127.0.0.1:1/graphql")
+        .env_remove("GITHUB_TOKEN")
+        .env_remove("GH_TOKEN")
+        .env("PATH", empty_path.path())
+        .current_dir(home.path())
         .output()
         .unwrap();
     let text = out(&output);
-    assert!(!output.status.success());
-    assert!(text.contains("doctor"), "{text}");
+    assert_eq!(output.status.code(), Some(2), "{text}");
+    assert!(text.contains("No GitHub token found"), "{text}");
+    assert!(
+        !home.path().join("report.html").exists(),
+        "no report without a token"
+    );
 }
 
 #[test]

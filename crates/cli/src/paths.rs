@@ -14,6 +14,8 @@ use std::path::{Path, PathBuf};
 #[derive(Debug, PartialEq, Eq)]
 pub struct Paths {
     pub config_file: PathBuf,
+    /// Optional local rule overrides, next to the config file (`rules.toml`).
+    pub rules_file: PathBuf,
     pub cache_db: PathBuf,
 }
 
@@ -38,10 +40,13 @@ pub fn resolve(
             )
         }
     };
+    let config_file = config_override
+        .map(Path::to_path_buf)
+        .unwrap_or(default_config);
+    let rules_file = config_file.with_file_name("rules.toml");
     Ok(Paths {
-        config_file: config_override
-            .map(Path::to_path_buf)
-            .unwrap_or(default_config),
+        config_file,
+        rules_file,
         cache_db,
     })
 }

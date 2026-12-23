@@ -1,0 +1,185 @@
+{
+ "BurntSushi/ripgrep": {
+  "AI_POLICY.md": {
+   "oid": "667026958a7753fbf5a3349c4abd76a27cd2ae8c",
+   "bytes": 1878,
+   "url": "https://github.com/BurntSushi/ripgrep/blob/master/AI_POLICY.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "a7eaba9f6e2bef7c5cc8e2a8b6c6f6cdd30b66e9",
+   "bytes": 213,
+   "url": "https://github.com/BurntSushi/ripgrep/blob/master/CONTRIBUTING.md"
+  }
+ },
+ "apache/airflow": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "c78e9bb7bdb656cc3d34c156bd7c5f3129278688",
+   "bytes": 1417,
+   "url": "https://github.com/apache/airflow/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.rst": {
+   "oid": "6782c858daef501f9ffdaa4231ae25fb387975c5",
+   "bytes": 1017,
+   "url": "https://github.com/apache/airflow/blob/main/CONTRIBUTING.rst"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "fd2d2832e3883cc31da5eb41270cc63cc0492fcd",
+   "bytes": 2243,
+   "url": "https://github.com/apache/airflow/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "apache/flink": {
+  ".github/CONTRIBUTING.md": {
+   "oid": "b05928f3cfbf165aab73f85282a2b79b2ca6cc11",
+   "bytes": 924,
+   "url": "https://github.com/apache/flink/blob/master/.github/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "a6bbac0f7e17ce0660a9bfbdcc5c12462bef277e",
+   "bytes": 5329,
+   "url": "https://github.com/apache/flink/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "denoland/deno": {
+  ".github/CODE_OF_CONDUCT.md": {
+   "oid": "256b5d5ddc939d669616fb9039ac13ed8ad52063",
+   "bytes": 282,
+   "url": "https://github.com/denoland/deno/blob/main/.github/CODE_OF_CONDUCT.md"
+  },
+  ".github/CONTRIBUTING.md": {
+   "oid": "60c16527da8b3a7454a2ac34879d15224c3bbaec",
+   "bytes": 9881,
+   "url": "https://github.com/denoland/deno/blob/main/.github/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "23e590c3e95c907a07d98bc243e6b4c9104a38f7",
+   "bytes": 1318,
+   "url": "https://github.com/denoland/deno/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "home-assistant/core": {
+  "AI_POLICY.md": {
+   "oid": "5f41cfd16dce597db08bedd01285082c3a819a38",
+   "bytes": 3901,
+   "url": "https://github.com/home-assistant/core/blob/dev/AI_POLICY.md"
+  },
+  "CODE_OF_CONDUCT.md": {
+   "oid": "45dd06fbe7eb04d26d12952d35965a5908f9652d",
+   "bytes": 5800,
+   "url": "https://github.com/home-assistant/core/blob/dev/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "f854ef2ab06a664fb4af7fa196127c1b92b3ad66",
+   "bytes": 1699,
+   "url": "https://github.com/home-assistant/core/blob/dev/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "2efaaa00db862410f18669ddd4e025522cfbaf47",
+   "bytes": 5234,
+   "url": "https://github.com/home-assistant/core/blob/dev/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "huggingface/transformers": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "b23f3150a5a6987a74acc7bb31df8c9bf1a48d57",
+   "bytes": 5489,
+   "url": "https://github.com/huggingface/transformers/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "a8c9081a8baabd19d34f3ee4959dde18fce42da7",
+   "bytes": 18009,
+   "url": "https://github.com/huggingface/transformers/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "df2217fb727bf41e8650f0a73550a01eb0124fbe",
+   "bytes": 2664,
+   "url": "https://github.com/huggingface/transformers/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "immich-app/immich": {
+  "CONTRIBUTING.md": {
+   "oid": "ee9cc94f074fd0df65a1023f10592ccfaac7b2dd",
+   "bytes": 5377,
+   "url": "https://github.com/immich-app/immich/blob/main/CONTRIBUTING.md"
+  },
+  ".github/pull_request_template.md": {
+   "oid": "d9a7d00fc25e611d901fd3b5a3d6e0f10c8fa4ec",
+   "bytes": 1584,
+   "url": "https://github.com/immich-app/immich/blob/main/.github/pull_request_template.md"
+  }
+ },
+ "langchain-ai/langchain": {
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "a1f0f2b61da5758cdc853773f04e83d379ae394d",
+   "bytes": 2670,
+   "url": "https://github.com/langchain-ai/langchain/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "neovim/neovim": {
+  "CONTRIBUTING.md": {
+   "oid": "030b24c8489972ef6206219bd1d81f51c7d6ff41",
+   "bytes": 16166,
+   "url": "https://github.com/neovim/neovim/blob/master/CONTRIBUTING.md"
+  }
+ },
+ "ollama/ollama": {
+  "CONTRIBUTING.md": {
+   "oid": "8d51cc1de83c6fa2b34cefc67cdd5e6330e3789e",
+   "bytes": 3678,
+   "url": "https://github.com/ollama/ollama/blob/main/CONTRIBUTING.md"
+  }
+ },
+ "openssl/openssl": {
+  "CONTRIBUTING.md": {
+   "oid": "3b388c5b7f4aed08a53d4c535b982f755ed8c122",
+   "bytes": 10251,
+   "url": "https://github.com/openssl/openssl/blob/master/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "3fb7a45961841679435bf100dc4b16c5095a4794",
+   "bytes": 1514,
+   "url": "https://github.com/openssl/openssl/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ },
+ "golang/go": {
+  "CONTRIBUTING.md": {
+   "oid": "4cd76c29503d5dcee45240cd4de94e4f25c78d28",
+   "bytes": 1337,
+   "url": "https://github.com/golang/go/blob/master/CONTRIBUTING.md"
+  },
+  ".github/CODE_OF_CONDUCT.md": {
+   "oid": "2b4a5fccdaf12f98cf8e255affa28cfd7e6a784d",
+   "bytes": 95,
+   "url": "https://github.com/golang/go/blob/master/.github/CODE_OF_CONDUCT.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE": {
+   "oid": "86abcf019375d4533d028c8d69465a660fdf38af",
+   "bytes": 1264,
+   "url": "https://github.com/golang/go/blob/master/.github/PULL_REQUEST_TEMPLATE"
+  }
+ },
+ "sharkdp/bat": {
+  "CONTRIBUTING.md": {
+   "oid": "3dcd11bfdb3928c9fe423331f81f84e11db7527b",
+   "bytes": 4238,
+   "url": "https://github.com/sharkdp/bat/blob/master/CONTRIBUTING.md"
+  }
+ },
+ "sveltejs/svelte": {
+  "CODE_OF_CONDUCT.md": {
+   "oid": "65d86fe76ab7cd6a60221b8c4a6bdf8304ccd6a5",
+   "bytes": 127,
+   "url": "https://github.com/sveltejs/svelte/blob/main/CODE_OF_CONDUCT.md"
+  },
+  "CONTRIBUTING.md": {
+   "oid": "eaaeb499ce512bebfaf2dd5604fa5346109816fe",
+   "bytes": 11015,
+   "url": "https://github.com/sveltejs/svelte/blob/main/CONTRIBUTING.md"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+   "oid": "aa5f9732b6d351bc444bbb60ccbb592a57a3ec53",
+   "bytes": 702,
+   "url": "https://github.com/sveltejs/svelte/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ }
+}

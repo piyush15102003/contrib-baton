@@ -1,0 +1,201 @@
+# contrib-baton rules: how a repo's contribution files are turned into an AI-policy level.
+#
+# Anyone can improve this file without knowing Rust. Add a rule, then add a labelled
+# case in crates/core/tests/policy_corpus/ so the change is measured.
+#
+# HOW A RULE WORKS
+#   * Each policy file is cut into blocks: a heading, a list item, or a paragraph.
+#   * A rule fires on a block when `pattern` matches the block text (case-insensitive).
+#     If `also` is set, it must match the block text *or its nearest heading* too.
+#     `scope = "heading"` limits a rule to heading lines (default: any block).
+#   * `{ai}` in a pattern expands to [vars].ai, so rules do not repeat the long term list.
+#   * The highest-`priority` hit decides the level; the sentence that matched is quoted.
+#   * No rule fired => UNKNOWN. A repo is never called PERMIT because it says nothing.
+#
+# LEVELS      ban 80-99 | restrict 60-79 | disclose 40-59 | permit 20-39 | unknown (mention) 1-9
+#
+# Patterns use the Rust `regex` crate: no look-around, no back-references.
+
+version = 1
+
+[vars]
+# Narrow term: unmistakably about AI. Used where a broad match would over-claim (bans).
+ai_core = '''(?:\bAI\b|\bA\.I\.|\bLLMs?\b|large language model|generative|machine[- ]generated|artificial intelligence)'''
+# Broad term: also agents and tool names.
+ai = '''(?:\bAI\b|\bA\.I\.|\bLLMs?\b|large language model|generative|copilot|chatgpt|claude|\bGPT|codex|agentic|\bagents?\b|machine[- ]generated|artificial intelligence|language model|code assistance)'''
+
+# ---- BAN: AI-made contributions are not accepted at all -----------------------------------
+
+[[policy]]
+id = "ban-attest-no-ai"
+level = "ban"
+priority = 90
+label = "PR must attest it was made without AI"
+pattern = '''(?:has|have|had|was|were) not (?:been )?(?:created|written|generated|produced|made)[^.]{0,80}{ai}'''
+
+[[policy]]
+id = "ban-not-accepted"
+level = "ban"
+priority = 88
+label = "AI contributions are not accepted"
+pattern = '''{ai_core}[- ](?:generated|written|authored|assisted|made)?[^.]{0,40}(?:contributions?|code|pull requests?|PRs?|patches)[^.]{0,40}(?:are|is|will be) (?:not (?:accepted|allowed|permitted|welcome)|prohibited|banned|forbidden|disallowed|rejected)'''
+
+[[policy]]
+id = "ban-not-allowed-to-use"
+level = "ban"
+priority = 88
+label = "contributors may not use AI or agents"
+pattern = '''(?:not (?:allowed|permitted)|prohibited|forbidden|banned) (?:to|from) (?:use|using|drive|driving|submit|submitting)[^.]{0,60}{ai}'''
+
+[[policy]]
+id = "ban-no-ai-contributions"
+level = "ban"
+priority = 88
+label = "no AI contributions"
+pattern = '''\b(?:no|zero) {ai_core}[- ](?:generated |written |assisted )?(?:contributions?|code|pull requests?|PRs?)\b|(?:we|project) (?:do|does) not (?:accept|allow|permit)[^.]{0,40}{ai_core}[^.]{0,40}(?:contributions?|code|pull requests?|PRs?)'''
+
+# ---- RESTRICT: allowed, with rules beyond "say you used it" ---------------------------------
+
+[[policy]]
+id = "restrict-no-autonomous-agents"
+level = "restrict"
+priority = 70
+label = "no autonomous agents"
+pattern = '''(?:autonomous|fully automated|unattended)[^.]{0,40}(?:agents?|contributions?)|(?:agents?|bots?) (?:are|is) (?:strictly )?(?:forbidden|not (?:allowed|accepted|permitted)|disallowed)|(?:do not|don't|does not|doesn't) accept[^.]{0,30}(?:from|by) (?:autonomous )?(?:agents|bots)|(?:do not|don't) (?:submit|open|file)[^.]{0,40}on (?:the |your )?(?:user's |human's )?behalf'''
+
+[[policy]]
+id = "restrict-human-must-understand"
+level = "restrict"
+priority = 66
+label = "you must understand and be able to explain the change"
+also = '''{ai}'''
+pattern = '''(?:must|need to|needs to|have to|should|expected to|required to|expect (?:you|a human|the contributor)[^.]{0,40}to)[^.]{0,60}(?:understand|explain|verify|fully review|review)\b[^.]{0,40}\b(?:code|changes?|submission|output|every (?:line|detail)|everything|all of it|it)\b|review all (?:generated )?code|understand every (?:detail|line)|able to (?:debug|explain)|own the changes|human[- ]in[- ]the[- ]loop|responsible person in the loop|(?:cannot|can't|unable to) explain'''
+
+[[policy]]
+id = "restrict-no-ai-communication"
+level = "restrict"
+priority = 68
+label = "write comments and descriptions yourself, not with AI"
+also = '''{ai}'''
+pattern = '''(?:in your own (?:human )?(?:voice|words)|written by (?:a )?human|\(no (?:AI|LLM)\b|(?:should|must|do|does) not (?:be used|use|rely|paste)[^.]{0,60}(?:comments?|communicat\w*|descriptions?|explanations?|replies|responses?)|don't rely[^.]{0,60}(?:communicat\w*|replies|descriptions?)|(?:comments?|descriptions?|replies)[^.]{0,60}(?:must|should|are expected to) be (?:written )?by (?:a )?human)'''
+
+[[policy]]
+id = "restrict-misuse-closed"
+level = "restrict"
+priority = 68
+label = "AI misuse gets contributions rejected or closed"
+also = '''{ai}'''
+pattern = '''\b(?:will|may|might|can|could|typically|likely|usually|sometimes)\b[^.]{0,40}(?:be )?(?:closed|rejected|hidden|removed|deleted|banned|blocked)|\b(?:reject|close|decline|block)\w*\b[^.]{0,80}(?:{ai})|\bif (?:your )?contribution does not follow'''
+
+[[policy]]
+id = "restrict-must-follow-policy"
+level = "restrict"
+priority = 64
+label = "must follow the project's AI policy"
+pattern = '''(?:require|must follow|must comply|expect)[^.]{0,60}{ai}[^.]{0,60}polic'''
+
+[[policy]]
+id = "restrict-no-low-effort-ai"
+level = "restrict"
+priority = 62
+label = "no low-effort or unreviewed AI output"
+pattern = '''(?:low[- ]quality|low[- ]effort|unreviewed|raw|lightly reviewed|slop|little or no human)[^.]{0,50}{ai}|{ai}[^.]{0,50}(?:slop|unreviewed|little or no human|without (?:any )?(?:review|oversight))'''
+
+[[policy]]
+id = "restrict-no-ai-media"
+level = "restrict"
+priority = 62
+label = "no AI-generated media"
+pattern = '''no {ai}[- ]generated (?:media|art|images?|text)'''
+
+[[policy]]
+id = "restrict-strict-rules"
+level = "restrict"
+priority = 62
+label = "the project has strict rules for AI use"
+pattern = '''(?:strict|specific) (?:rules|policy|requirements)[^.]{0,30}{ai}|{ai}[^.]{0,30}(?:strict|specific) (?:rules|policy|requirements)'''
+
+# ---- DISCLOSE: allowed, tell us you used it ------------------------------------------------
+
+[[policy]]
+id = "disclose-heading"
+level = "disclose"
+priority = 50
+label = "an AI disclosure section"
+scope = "heading"
+pattern = '''(?:^|\W)(?:ai|llm|generative ai)[- ](?:usage |use )?disclosure\b|\bdisclosure of (?:ai|llm)|use of generative ai|\bai usage\b|\bai assistance\b|\bai use\b|\b(?:ai|llm)[- ]involvement\b'''
+
+[[policy]]
+id = "disclose-must-say"
+level = "disclose"
+priority = 48
+label = "say if you used AI"
+pattern = '''(?:disclos\w+|be (?:upfront|transparent|open)|state|mention|describe|explain|say|attribute|note|credit)[^.]{0,60}{ai}|{ai}[^.]{0,120}(?:must|should|please|need to|needs to|has to)? ?(?:be )?(?:disclos\w+|declared|credited|attributed|mentioned)'''
+
+[[policy]]
+id = "disclose-trailer"
+level = "disclose"
+priority = 48
+label = "mark AI help with a commit trailer"
+pattern = '''(?:co-authored-by|generated-by|assisted-by)[^.]{0,80}(?:{ai}|tool)|(?:{ai}|tool)[^.]{0,80}(?:co-authored-by|generated-by|assisted-by)'''
+
+[[policy]]
+id = "disclose-question"
+level = "disclose"
+priority = 48
+label = "a PR question asks whether AI was used"
+pattern = '''(?:authored|co-authored|created|written|generated|prepared)[^.?]{0,40}(?:using|with) {ai}|{ai}[^.?]{0,20}(?:was|were) used[^.?]{0,30}(?:describe|state|explain|say|how)|(?:describe|explain) how[^.?]{0,40}{ai}|how (?:an? )?{ai}[^.?]{0,20}(?:was|were) used'''
+
+# ---- PERMIT: AI explicitly welcome, nothing more asked -------------------------------------
+
+[[policy]]
+id = "permit-welcome"
+level = "permit"
+priority = 30
+label = "AI use is welcome"
+pattern = '''{ai}[^.]{0,60}(?:is|are) (?:welcome|welcomed|encouraged|allowed|permitted|fine|acceptable)|(?:welcome|embrace|encourage)[^.]{0,40}{ai}|you (?:can|may) use {ai}|use of {ai}[^.]{0,30}(?:is )?(?:welcome|allowed|encouraged)'''
+
+# ---- UNKNOWN: AI is mentioned but no rule is stated (kept so the report can quote the mention) --
+
+[[policy]]
+id = "mention-only"
+level = "unknown"
+priority = 5
+label = "AI is mentioned but no rule is stated"
+pattern = '''(?:\bAI\b|\bLLMs?\b|artificial intelligence|generative ai)'''
+
+# ==== CLAIMS =================================================================================
+# A comment matching one of these means "someone is working on this issue". The issue finder
+# skips issues claimed in the last 30 days (HLD §4 `issues`). Assignee and linked-PR checks are
+# the main filters; these phrases are a second net, so they lean toward catching too much.
+# Matched case-insensitively against each comment body.
+
+[[claim]]
+id = "claim-like-to-work"
+label = "wants to work on it"
+pattern = '''\b(?:i'?d|i would|i'?m|i am) (?:like|love|happy|keen|interested|willing|glad)? ?(?:to )?(?:work|working|take|taking|pick|picking|tackle|tackling|handle|handling) (?:on )?(?:this|it|that)\b'''
+
+[[claim]]
+id = "claim-can-i"
+label = "asks to take it"
+pattern = '''\b(?:can|could|may|might) i (?:please )?(?:work on|take|pick up|grab|tackle|handle|try|have a go at|give (?:this|it) a (?:try|shot|go))\b'''
+
+[[claim]]
+id = "claim-ill-take"
+label = "says they'll take it"
+pattern = '''\bi'?(?:ll| will) (?:take|work on|pick up|grab|tackle|handle|try to fix|submit a (?:pr|fix|patch)|open a (?:pr|pull request)) ?(?:this|it|that)?\b'''
+
+[[claim]]
+id = "claim-assign-me"
+label = "asks to be assigned"
+pattern = '''\bassign (?:this|it|the issue)? ?(?:issue )?to me\b|\b(?:please )?assign me\b'''
+
+[[claim]]
+id = "claim-working-on"
+label = "says they are working on it"
+pattern = '''\b(?:i'?m|i am|currently) (?:already )?(?:working on|on) (?:this|it)\b|\bworking on (?:a|the) (?:fix|pr|patch) (?:for this|now)\b'''
+
+[[claim]]
+id = "claim-bot-command"
+label = "used an assign command"
+pattern = '''(?m)^\s*/(?:assign|take|claim)\b'''

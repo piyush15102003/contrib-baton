@@ -11,6 +11,10 @@ use graphql_client::GraphQLQuery;
 // string; we keep it as a `String` here and parse it in one place (`client.rs`), so a
 // bad timestamp becomes a clear `BadResponse` error instead of a decode panic.
 type DateTime = String;
+// Other GitHub scalars our documents use. They are all plain strings on the wire.
+#[allow(clippy::upper_case_acronyms)]
+type URI = String;
+type GitObjectID = String;
 
 #[derive(GraphQLQuery)]
 #[graphql(
@@ -20,3 +24,39 @@ type DateTime = String;
     variables_derives = "Debug"
 )]
 pub struct Viewer;
+
+#[derive(GraphQLQuery)]
+#[graphql(
+    schema_path = "../../schema/github.graphql",
+    query_path = "graphql/search_open_prs.graphql",
+    response_derives = "Debug",
+    variables_derives = "Debug"
+)]
+pub struct SearchOpenPrs;
+
+#[derive(GraphQLQuery)]
+#[graphql(
+    schema_path = "../../schema/github.graphql",
+    query_path = "graphql/suite_starts.graphql",
+    response_derives = "Debug",
+    variables_derives = "Debug"
+)]
+pub struct SuiteStarts;
+
+#[derive(GraphQLQuery)]
+#[graphql(
+    schema_path = "../../schema/github.graphql",
+    query_path = "graphql/stack_inputs.graphql",
+    response_derives = "Debug",
+    variables_derives = "Debug"
+)]
+pub struct StackInputs;
+
+#[derive(GraphQLQuery)]
+#[graphql(
+    schema_path = "../../schema/github.graphql",
+    query_path = "graphql/search_issues.graphql",
+    response_derives = "Debug",
+    variables_derives = "Debug"
+)]
+pub struct SearchIssues;

@@ -1,0 +1,75 @@
+# HOLD-OUT set: 14 repos the rules were never tuned on.
+# Fetched and labelled AFTER the main set's rules were frozen, and labelled BEFORE the classifier
+# was ever run on them. Same rubric as ../labels.toml. Changing a rule to fix a miss here would
+# make this set useless as a hold-out; add new repos to a fresh hold-out instead.
+
+[[repo]]
+name = "BurntSushi/ripgrep"
+level = "restrict"
+note = "Welcome, but no AI comments to maintainers and no autonomous agents."
+
+[[repo]]
+name = "apache/airflow"
+level = "disclose"
+note = "PR template asks whether generative AI tooling was used."
+
+[[repo]]
+name = "apache/flink"
+level = "restrict"
+note = "Template asks for disclosure AND says low-effort AI-generated PRs will be closed."
+
+[[repo]]
+name = "denoland/deno"
+level = "restrict"
+note = "Must disclose; rejected on suspicion of undisclosed use; AI-looking spam may get the account banned. AMBIGUOUS with disclose."
+
+[[repo]]
+name = "home-assistant/core"
+level = "restrict"
+note = "Welcome, but must fully understand the code; unreviewed AI content not accepted; autonomous-agent rules."
+
+[[repo]]
+name = "huggingface/transformers"
+level = "restrict"
+note = "Asks contributors and code agents not to submit speculative agent-found issues or long agent-written reviews."
+
+[[repo]]
+name = "immich-app/immich"
+level = "ban"
+note = "'We ask you not to open PRs generated with an LLM'; human-only communication."
+
+[[repo]]
+name = "langchain-ai/langchain"
+level = "restrict"
+note = "A large clearly AI-generated description may get the PR ignored or closed."
+
+[[repo]]
+name = "neovim/neovim"
+level = "restrict"
+note = "Do not send AI one-shot PRs; PR closed and you may be blocked if the section is ignored."
+
+[[repo]]
+name = "ollama/ollama"
+level = "unknown"
+note = "No AI statement (mentions are API names)."
+
+[[repo]]
+name = "openssl/openssl"
+level = "disclose"
+note = "Must declare agent and model with an Assisted-by trailer."
+
+[[repo]]
+name = "golang/go"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "sharkdp/bat"
+level = "unknown"
+note = "No AI statement."
+
+[[repo]]
+name = "sveltejs/svelte"
+level = "unknown"
+note = "No AI statement."
+

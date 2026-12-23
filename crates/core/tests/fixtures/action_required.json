@@ -1,0 +1,269 @@
+{
+  "data": {
+    "rateLimit": {
+      "cost": 28,
+      "remaining": 4942,
+      "resetAt": "2026-12-23T17:15:56Z"
+    },
+    "search": {
+      "issueCount": 1,
+      "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+      },
+      "nodes": [
+        {
+          "__typename": "PullRequest",
+          "number": 27837,
+          "title": "fix: tell apart table function scans with different arguments in TableScan equality",
+          "url": "https://github.com/apache/datafusion/pull/27837",
+          "isDraft": false,
+          "createdAt": "2026-11-29T14:35:41Z",
+          "updatedAt": "2026-12-23T10:34:11Z",
+          "mergeable": "MERGEABLE",
+          "reviewDecision": "CHANGES_REQUESTED",
+          "repository": {
+            "nameWithOwner": "apache/datafusion"
+          },
+          "latestOpinionatedReviews": {
+            "totalCount": 1,
+            "nodes": [
+              {
+                "author": {
+                  "__typename": "User",
+                  "login": "a-reviewer"
+                },
+                "state": "CHANGES_REQUESTED",
+                "submittedAt": "2026-12-22T12:27:55Z"
+              }
+            ]
+          },
+          "reviews": {
+            "nodes": []
+          },
+          "reviewThreads": {
+            "totalCount": 4,
+            "nodes": [
+              {
+                "isResolved": false,
+                "comments": {
+                  "nodes": [
+                    {
+                      "author": {
+                        "__typename": "User",
+                        "login": "a-reviewer"
+                      },
+                      "createdAt": "2026-12-22T12:27:55Z"
+                    }
+                  ]
+                }
+              },
+              {
+                "isResolved": false,
+                "comments": {
+                  "nodes": [
+                    {
+                      "author": {
+                        "__typename": "User",
+                        "login": "a-reviewer"
+                      },
+                      "createdAt": "2026-12-22T12:27:55Z"
+                    }
+                  ]
+                }
+              },
+              {
+                "isResolved": false,
+                "comments": {
+                  "nodes": [
+                    {
+                      "author": {
+                        "__typename": "User",
+                        "login": "a-reviewer"
+                      },
+                      "createdAt": "2026-12-22T12:27:55Z"
+                    }
+                  ]
+                }
+              },
+              {
+                "isResolved": false,
+                "comments": {
+                  "nodes": [
+                    {
+                      "author": {
+                        "__typename": "User",
+                        "login": "a-reviewer"
+                      },
+                      "createdAt": "2026-12-22T12:27:55Z"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "comments": {
+            "nodes": [
+              {
+                "author": {
+                  "__typename": "User",
+                  "login": "the-author"
+                },
+                "createdAt": "2026-12-02T17:14:02Z"
+              },
+              {
+                "author": {
+                  "__typename": "User",
+                  "login": "the-author"
+                },
+                "createdAt": "2026-12-18T14:39:21Z"
+              },
+              {
+                "author": {
+                  "__typename": "User",
+                  "login": "the-author"
+                },
+                "createdAt": "2026-12-23T10:34:11Z"
+              }
+            ]
+          },
+          "commits": {
+            "nodes": [
+              {
+                "commit": {
+                  "oid": "ebf34d036c4e66a5e410a63bfd367cc20f6a3d8e",
+                  "committedDate": "2026-12-22T17:21:37Z",
+                  "checkSuites": {
+                    "totalCount": 8,
+                    "nodes": [
+                      {
+                        "id": "CS_fixture_1",
+                        "status": "COMPLETED",
+                        "conclusion": "ACTION_REQUIRED",
+                        "createdAt": "2026-12-22T18:11:05Z",
+                        "updatedAt": "2026-12-22T18:11:05Z",
+                        "app": {
+                          "slug": "github-actions"
+                        },
+                        "workflowRun": {
+                          "workflow": {
+                            "name": "CodeQL"
+                          }
+                        }
+                      },
+                      {
+                        "id": "CS_fixture_2",
+                        "status": "COMPLETED",
+                        "conclusion": "ACTION_REQUIRED",
+                        "createdAt": "2026-12-22T18:11:05Z",
+                        "updatedAt": "2026-12-22T18:11:05Z",
+                        "app": {
+                          "slug": "github-actions"
+                        },
+                        "workflowRun": {
+                          "workflow": {
+                            "name": "Dev"
+                          }
+                        }
+                      },
+                      {
+                        "id": "CS_fixture_3",
+                        "status": "COMPLETED",
+                        "conclusion": "ACTION_REQUIRED",
+                        "createdAt": "2026-12-22T18:11:05Z",
+                        "updatedAt": "2026-12-22T18:11:05Z",
+                        "app": {
+                          "slug": "github-actions"
+                        },
+                        "workflowRun": {
+                          "workflow": {
+                            "name": "Pull request signal"
+                          }
+                        }
+                      },
+                      {
+                        "id": "CS_fixture_4",
+                        "status": "COMPLETED",
+                        "conclusion": "ACTION_REQUIRED",
+                        "createdAt": "2026-12-22T18:11:05Z",
+                        "updatedAt": "2026-12-22T18:11:05Z",
+                        "app": {
+                          "slug": "github-actions"
+                        },
+                        "workflowRun": {
+                          "workflow": {
+                            "name": "Rust"
+                          }
+                        }
+                      },
+                      {
+                        "id": "CS_fixture_5",
+                        "status": "COMPLETED",
+                        "conclusion": "ACTION_REQUIRED",
+                        "createdAt": "2026-12-22T18:11:05Z",
+                        "updatedAt": "2026-12-22T18:11:05Z",
+                        "app": {
+                          "slug": "github-actions"
+                        },
+                        "workflowRun": {
+                          "workflow": {
+                            "name": "Datafusion extended tests"
+                          }
+                        }
+                      },
+                      {
+                        "id": "CS_fixture_6",
+                        "status": "COMPLETED",
+                        "conclusion": "ACTION_REQUIRED",
+                        "createdAt": "2026-12-22T18:11:05Z",
+                        "updatedAt": "2026-12-22T18:11:05Z",
+                        "app": {
+                          "slug": "github-actions"
+                        },
+                        "workflowRun": {
+                          "workflow": {
+                            "name": "Dependencies"
+                          }
+                        }
+                      },
+                      {
+                        "id": "CS_fixture_7",
+                        "status": "COMPLETED",
+                        "conclusion": "ACTION_REQUIRED",
+                        "createdAt": "2026-12-22T18:11:05Z",
+                        "updatedAt": "2026-12-22T18:11:05Z",
+                        "app": {
+                          "slug": "github-actions"
+                        },
+                        "workflowRun": {
+                          "workflow": {
+                            "name": "Detect breaking changes"
+                          }
+                        }
+                      },
+                      {
+                        "id": "CS_fixture_8",
+                        "status": "COMPLETED",
+                        "conclusion": "ACTION_REQUIRED",
+                        "createdAt": "2026-12-22T18:11:05Z",
+                        "updatedAt": "2026-12-22T18:11:05Z",
+                        "app": {
+                          "slug": "github-actions"
+                        },
+                        "workflowRun": {
+                          "workflow": {
+                            "name": "Large files PR check"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

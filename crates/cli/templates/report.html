@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>contrib-baton: {{ login }}</title>
+<style>
+  :root { color-scheme: light dark; --fg: #1f2328; --muted: #656d76; --bg: #ffffff; --line: #d0d7de;
+          --warn-bg: #fff8c5; --warn-line: #d4a72c; --bad-bg: #ffebe9; --bad-line: #cf222e; --accent: #0969da; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #e6edf3; --muted: #8d96a0; --bg: #0d1117; --line: #30363d;
+            --warn-bg: #3d2e00; --warn-line: #9e6a03; --bad-bg: #490202; --bad-line: #f85149; --accent: #4493f8; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 52rem; padding: 1.5rem 1rem 3rem; background: var(--bg); color: var(--fg);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); }
+  header p, footer { color: var(--muted); font-size: 0.875rem; }
+  h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+  h2 { margin: 2rem 0 0.5rem; font-size: 1.125rem; }
+  h2 .count { color: var(--muted); font-weight: 400; }
+  .note { padding: 0.5rem 0.75rem; border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 6px; margin: 0.5rem 0; }
+  .banner { padding: 0.5rem 0.75rem; border: 1px solid var(--bad-line); background: var(--bad-bg); border-radius: 6px; margin: 0.5rem 0; }
+  .empty { color: var(--muted); }
+  ul.rows { list-style: none; margin: 0; padding: 0; }
+  ul.rows li { padding: 0.625rem 0; border-top: 1px solid var(--line); }
+  ul.rows li:first-child { border-top: 0; }
+  .ref { font-size: 0.875rem; color: var(--muted); }
+  .title { font-weight: 600; }
+  .meta { font-size: 0.875rem; color: var(--muted); }
+  .tag { display: inline-block; padding: 0 0.4rem; margin-right: 0.25rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.75rem; }
+  .tag.over { border-color: var(--bad-line); color: var(--bad-line); }
+  .tag.ci { border-color: var(--warn-line); }
+  .lvl { display: inline-block; min-width: 5.5rem; text-align: center; padding: 0 0.4rem; margin-right: 0.5rem; border: 1px solid var(--line); border-radius: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em; }
+  .lvl.ban { border-color: var(--bad-line); background: var(--bad-bg); color: var(--bad-line); }
+  .lvl.restrict, .lvl.unknown { border-color: var(--warn-line); background: var(--warn-bg); }
+  blockquote { margin: 0.25rem 0; padding: 0 0 0 0.75rem; border-left: 3px solid var(--line); color: var(--fg); font-size: 0.9375rem; }
+  .score { display: inline-block; min-width: 2.25rem; text-align: center; padding: 0 0.4rem; margin-right: 0.5rem; border: 1px solid var(--accent); border-radius: 4px; font-size: 0.75rem; font-weight: 700; }
+  table.terms { border-collapse: collapse; font-size: 0.8125rem; color: var(--muted); margin: 0.25rem 0; }
+  table.terms td { padding: 0 0.75rem 0 0; vertical-align: top; }
+  ul.reasons { margin: 0.25rem 0 0 1rem; padding: 0; font-size: 0.875rem; color: var(--muted); }
+  @media (max-width: 600px) { body { padding: 1rem 0.75rem 2rem; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Whose turn is it?</h1>
+  <p>{{ login }} · generated {{ generated }}</p>
+</header>
+
+{% for warning in warnings %}
+<p class="note">{{ warning }}</p>
+{% endfor %}
+
+{% for section in sections %}
+<section>
+  <h2>{{ section.title }} <span class="count">({{ section.rows.len() }})</span></h2>
+  {% if let Some(banner) = section.banner %}
+  <p class="banner">{{ banner }}</p>
+  {% endif %}
+  {% if section.rows.is_empty() %}
+  <p class="empty">{{ section.empty_text }}</p>
+  {% else %}
+  <ul class="rows">
+    {% for row in section.rows %}
+    <li>
+      <div class="ref">{{ row.repo_ref }}</div>
+      <div class="title">{% if let Some(url) = row.link %}<a href="{{ url }}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}</div>
+      <div class="meta">
+        {% if row.over_72h %}<span class="tag over">over 72h</span>{% endif %}
+        {% if let Some(change) = row.change %}<span class="tag">{{ change }}</span>{% endif %}
+        {% if let Some(ci) = row.ci_badge %}<span class="tag ci">{{ ci }}</span>{% endif %}
+        {{ row.reason }} · waiting {{ row.waiting }}
+        {% if let Some(note) = row.ci_wait_note %}<br>{{ note }}{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endfor %}
+
+{% if let Some(claim) = claim %}
+<section>
+  <h2>Claim now <span class="count">({{ claim.rows.len() }})</span></h2>
+  {% if let Some(banner) = claim.banner %}
+  <p class="banner">{{ banner }}</p>
+  {% endif %}
+  {% if claim.rows.is_empty() %}
+  <p class="empty">No free issues found right now.</p>
+  {% else %}
+  <ul class="rows">
+    {% for c in claim.rows %}
+    <li>
+      <div class="ref">{{ c.repo_ref }}</div>
+      <div class="title"><span class="score" title="score out of 100">{{ c.score }}</span><span class="lvl {{ c.level_class }}">{{ c.level_label }}</span>{% if let Some(url) = c.link %}<a href="{{ url }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</div>
+      <div class="meta">{{ c.meta }}{% if let Some(p) = c.partial_note %} · score {{ p }}{% endif %}</div>
+      <table class="terms">
+        {% for t in c.terms %}<tr><td>{{ t.name }}</td><td>{{ t.value }}</td><td>{{ t.detail }}</td></tr>{% endfor %}
+      </table>
+      {% for n in c.notes %}<div class="meta">{{ n }}</div>{% endfor %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p class="meta">{{ claim.summary }}</p>
+</section>
+{% endif %}
+
+<section>
+  <h2>Repo policies <span class="count">({{ policy.rows.len() }})</span></h2>
+  {% if let Some(banner) = policy.banner %}
+  <p class="banner">{{ banner }}</p>
+  {% endif %}
+  {% if policy.rows.is_empty() %}
+  <p class="empty">No repos to check yet. Open a PR, or list repos under [watch] in config.toml.</p>
+  {% else %}
+  <ul class="rows">
+    {% for p in policy.rows %}
+    <li>
+      <div class="title"><span class="lvl {{ p.level_class }}">{{ p.level_label }}</span>{% if let Some(url) = p.repo_link %}<a href="{{ url }}">{{ p.repo }}</a>{% else %}{{ p.repo }}{% endif %}</div>
+      {% if let Some(quote) = p.quote %}<blockquote>{{ quote }}</blockquote>{% endif %}
+      {% if !p.rules.is_empty() %}<ul class="reasons">{% for r in p.rules %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+      <div class="meta">
+        {% if let Some(name) = p.source_name %}source: {% if let Some(url) = p.source_link %}<a href="{{ url }}">{{ name }}</a>{% else %}{{ name }}{% endif %}{% endif %}
+        {% if let Some(note) = p.note %}{{ note }}{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+{% if !unknown.is_empty() %}
+<section>
+  <h2>Could not tell <span class="count">({{ unknown.len() }})</span></h2>
+  <p class="meta">Data was missing for these, so they are not guessed into either list. Check them yourself.</p>
+  <ul class="rows">
+    {% for row in unknown %}
+    <li>
+      <div class="ref">{{ row.repo_ref }}</div>
+      <div class="title">{% if let Some(url) = row.link %}<a href="{{ url }}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}</div>
+      <div class="meta">{{ row.reason }}</div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<footer>
+  {% if let Some(line) = stack_line %}<p>{{ line }}</p>{% endif %}
+  <p>{{ cost }} GraphQL points used. Read-only: contrib-baton never posts or changes anything on GitHub.</p>
+</footer>
+</body>
+</html>

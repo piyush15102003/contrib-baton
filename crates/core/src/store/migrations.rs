@@ -38,4 +38,29 @@ pub const MIGRATIONS: &[&str] = &[
     );
     CREATE INDEX idx_latency_repo ON latency_samples (repo, kind) WHERE hours IS NOT NULL;
     ",
+    // v2: AI-policy verdicts (Phase 2). One row per repo.
+    //   fingerprint = rules fingerprint + the sorted `path:blob-oid` of every policy file.
+    //   The HLD sketched a single `blob_oid` column; a repo has several policy files, and a
+    //   change to the rules must also invalidate the verdict, so the key is a fingerprint.
+    //   detail = the whole verdict as JSON (quote, source, rule labels, files read).
+    "
+    CREATE TABLE repo_policy (
+      repo        TEXT PRIMARY KEY,                -- 'owner/name'
+      level       TEXT NOT NULL CHECK (level IN ('ban','restrict','disclose','permit','unknown')),
+      quote       TEXT,
+      source_url  TEXT,
+      fingerprint TEXT NOT NULL,
+      detail      TEXT NOT NULL,                   -- JSON
+      fetched_at  TEXT NOT NULL                    -- RFC 3339 UTC
+    );
+    ",
+    // v3: score inputs per candidate repo (Phase 3, LLD issue-finder D9). Cached 24 h.
+    //   detail = score::RepoStats as JSON (push time, merge hours, outsider counts).
+    "
+    CREATE TABLE repo_stats (
+      repo       TEXT PRIMARY KEY,                 -- 'owner/name'
+      detail     TEXT NOT NULL,                    -- JSON
+      fetched_at TEXT NOT NULL                     -- RFC 3339 UTC
+    );
+    ",
 ];

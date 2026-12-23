@@ -1,0 +1,21 @@
+# For check suites we recorded as "waiting for approval": did a run start since?
+# Used only to measure how long maintainers take to approve CI (approval-wait samples).
+query SuiteStarts($ids: [ID!]!) {
+  rateLimit {
+    cost
+    remaining
+    resetAt
+  }
+  nodes(ids: $ids) {
+    __typename
+    ... on CheckSuite {
+      id
+      conclusion
+      checkRuns(first: 1) {
+        nodes {
+          startedAt
+        }
+      }
+    }
+  }
+}

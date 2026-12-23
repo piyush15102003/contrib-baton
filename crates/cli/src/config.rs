@@ -13,6 +13,36 @@ pub struct Config {
     pub github: GithubConfig,
     #[serde(default)]
     pub report: ReportConfig,
+    #[serde(default)]
+    pub watch: WatchConfig,
+    #[serde(default)]
+    pub stack: StackConfig,
+    #[serde(default)]
+    pub issues: IssuesConfig,
+    #[serde(default)]
+    pub score: ScoreConfig,
+}
+
+/// `[issues]`: the Claim now section (LLD issue-finder §6).
+#[derive(Debug, Default, Deserialize, PartialEq)]
+pub struct IssuesConfig {
+    /// Default `true`. `false` = no Claim now section and no issue requests.
+    pub enabled: Option<bool>,
+    /// Default `false`. `true` = keep issues from repos that ban AI-assisted contributions.
+    pub show_banned: Option<bool>,
+    /// Rows shown, default 15.
+    pub max: Option<usize>,
+    /// Label-search issues from repos with fewer stars are skipped, default 10.
+    pub min_stars: Option<u32>,
+}
+
+/// `[score]`: weights of the four score terms. Missing keys keep their default.
+#[derive(Debug, Default, Deserialize, PartialEq)]
+pub struct ScoreConfig {
+    pub freshness: Option<f64>,
+    pub maintainer_activity: Option<f64>,
+    pub review_speed: Option<f64>,
+    pub outside_merge_rate: Option<f64>,
 }
 
 #[derive(Debug, Default, Deserialize, PartialEq)]
@@ -24,6 +54,20 @@ pub struct GithubConfig {
 #[derive(Debug, Default, Deserialize, PartialEq)]
 pub struct ReportConfig {
     pub out: Option<PathBuf>,
+}
+
+/// `[watch]`: repos to report AI policies for, besides the repos of your open PRs.
+#[derive(Debug, Default, Deserialize, PartialEq)]
+pub struct WatchConfig {
+    #[serde(default)]
+    pub repos: Vec<String>,
+}
+
+/// `[stack]`: a list given here replaces the inferred one (an empty list means "none").
+#[derive(Debug, Default, Deserialize, PartialEq)]
+pub struct StackConfig {
+    pub languages: Option<Vec<String>>,
+    pub areas: Option<Vec<String>>,
 }
 
 #[derive(Debug)]
@@ -62,7 +106,22 @@ impl std::fmt::Display for ConfigError {
 
 impl std::error::Error for ConfigError {}
 
-const KNOWN_SECTIONS: &[(&str, &[&str])] = &[("github", &["login"]), ("report", &["out"])];
+const KNOWN_SECTIONS: &[(&str, &[&str])] = &[
+    ("github", &["login"]),
+    ("report", &["out"]),
+    ("watch", &["repos"]),
+    ("stack", &["languages", "areas"]),
+    ("issues", &["enabled", "show_banned", "max", "min_stars"]),
+    (
+        "score",
+        &[
+            "freshness",
+            "maintainer_activity",
+            "review_speed",
+            "outside_merge_rate",
+        ],
+    ),
+];
 
 pub fn load(path: &Path) -> Result<Loaded, ConfigError> {
     let text = match fs::read_to_string(path) {
@@ -185,5 +244,47 @@ mod tests {
         let loaded = load(&dir.path().join("nope.toml")).unwrap();
         assert!(!loaded.found);
         assert_eq!(loaded.config, Config::default());
+    }
+}
+
+#[cfg(test)]
+mod phase2_tests {
+    use super::*;
+
+    #[test]
+    fn watch_and_stack_sections_are_read() {
+        let loaded = parse(
+            "[watch]\nrepos = [\"apache/datafusion\", \"a/b\"]\n[stack]\nlanguages = [\"Rust\"]\nareas = []\n",
+            Path::new("config.toml"),
+        )
+        .unwrap();
+        assert_eq!(loaded.config.watch.repos, ["apache/datafusion", "a/b"]);
+        assert_eq!(
+            loaded.config.stack.languages,
+            Some(vec!["Rust".to_string()])
+        );
+        assert_eq!(
+            loaded.config.stack.areas,
+            Some(vec![]),
+            "empty list is kept, not 'unset'"
+        );
+        assert!(loaded.warnings.is_empty(), "{:?}", loaded.warnings);
+    }
+
+    #[test]
+    fn an_unset_stack_is_none_so_it_gets_inferred() {
+        let loaded = parse("", Path::new("config.toml")).unwrap();
+        assert_eq!(loaded.config.stack, StackConfig::default());
+        assert!(loaded.config.watch.repos.is_empty());
+    }
+
+    #[test]
+    fn a_misspelt_stack_key_is_a_warning() {
+        let loaded = parse("[stack]\nlanguage = [\"Rust\"]\n", Path::new("config.toml")).unwrap();
+        assert!(
+            loaded.warnings.iter().any(|w| w.contains("stack.language")),
+            "{:?}",
+            loaded.warnings
+        );
     }
 }

@@ -7,6 +7,8 @@ mod args;
 mod config;
 mod doctor;
 mod paths;
+mod render;
+mod run_cmd;
 mod token;
 
 use std::io::IsTerminal;
@@ -22,7 +24,9 @@ async fn main() -> ExitCode {
     init_logging(args.verbose);
 
     let result = match args.command {
-        Command::Doctor => doctor::run(&args).await,
+        Some(Command::Doctor) => doctor::run(&args).await,
+        // `run` is the default: no subcommand, or `run` itself.
+        Some(Command::Run(_)) | None => run_cmd::run(&args).await,
     };
     match result {
         Ok(code) => code,

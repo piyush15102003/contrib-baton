@@ -1,0 +1,62 @@
+---
+source: crates/cli/src/render.rs
+expression: body(&html)
+---
+
+<header>
+  <h1>Whose turn is it?</h1>
+  <p>octocat · generated 2026-12-10 12:00 UTC</p>
+</header>
+
+
+
+
+<section>
+  <h2>Your turn <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">Nothing waiting on you.</p>
+  
+</section>
+
+<section>
+  <h2>Their turn <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">Nothing waiting on others.</p>
+  
+</section>
+
+
+
+
+<section>
+  <h2>Repo policies <span class="count">(0)</span></h2>
+  
+  
+  <p class="empty">No repos to check yet. Open a PR, or list repos under [watch] in config.toml.</p>
+  
+</section>
+
+
+<section>
+  <h2>Could not tell <span class="count">(1)</span></h2>
+  <p class="meta">Data was missing for these, so they are not guessed into either list. Check them yourself.</p>
+  <ul class="rows">
+    
+    <li>
+      <div class="ref">acme/widgets#9</div>
+      <div class="title"><a href="https://github.com/acme/widgets/pull/9">Could not read this one</a></div>
+      <div class="meta">could not tell: mergeable (GitHub error)</div>
+    </li>
+    
+  </ul>
+</section>
+
+
+<footer>
+  
+  <p>29 GraphQL points used. Read-only: contrib-baton never posts or changes anything on GitHub.</p>
+</footer>
+</body>
+</html>

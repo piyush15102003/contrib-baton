@@ -8,15 +8,26 @@
 
 mod migrations;
 
+use std::collections::HashMap;
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use chrono::{DateTime, Utc};
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
+
+use crate::model::ItemKey;
+use crate::policy::Verdict;
+use crate::report_model::{Change, ObservedWait};
 
 pub use migrations::MIGRATIONS;
+
+/// How many approval waits a repo needs before we show a median. Fewer than this is noise.
+const MIN_APPROVAL_SAMPLES: usize = 5;
+/// Most pending check suites looked up per run. A cap, so a long-dead suite list cannot grow
+/// the query (and its cost) without bound.
+const MAX_PENDING: u32 = 100;
 
 pub type RunId = i64;
 
@@ -59,6 +70,24 @@ pub struct RunSummary {
     pub graphql_cost: u32,
     pub incomplete_sections: Vec<String>,
     pub tool_version: String,
+}
+
+/// A check suite we saw waiting for a maintainer's approval and have not seen resolved.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PendingApproval {
+    pub suite_id: String,
+    pub repo: String,
+    pub pr_number: u32,
+    /// When the suite was created, i.e. when the wait began.
+    pub started_at: DateTime<Utc>,
+}
+
+/// A stored AI-policy verdict and what it was computed from.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CachedPolicy {
+    pub verdict: Verdict,
+    pub fingerprint: String,
+    pub fetched_at: DateTime<Utc>,
 }
 
 #[derive(Debug)]
@@ -124,6 +153,254 @@ impl Store {
                 SET finished_at = ?1, status = ?2, graphql_cost = ?3, incomplete_sections = ?4
               WHERE id = ?5",
             params![now, status.as_str(), graphql_cost, sections, id],
+        )?;
+        Ok(())
+    }
+
+    /// Remember each PR's state and say how it differs from last time (LLD §7.5).
+    ///
+    /// * `New`: never seen before, **and** an earlier run finished. On the very first run
+    ///   nothing is marked new, otherwise every PR would be.
+    /// * `StateChanged`: the stored state code differs.
+    ///
+    /// "An earlier run finished" means `complete` or `partial`, not merely "a run row
+    /// exists": a first run that died on a bad token must not make every PR "new" on the
+    /// next, successful one.
+    pub fn record_seen(
+        &self,
+        run: RunId,
+        rows: &[(ItemKey, String)],
+    ) -> rusqlite::Result<HashMap<ItemKey, Change>> {
+        self.record_seen_kind(run, rows, "pr")
+    }
+
+    /// Same as [`Store::record_seen`] for recommended issues. `first_seen_run` is what the
+    /// PRD goal "median age at first sight < 24h" will be measured from.
+    pub fn record_seen_issues(
+        &self,
+        run: RunId,
+        rows: &[(ItemKey, String)],
+    ) -> rusqlite::Result<HashMap<ItemKey, Change>> {
+        self.record_seen_kind(run, rows, "issue")
+    }
+
+    fn record_seen_kind(
+        &self,
+        run: RunId,
+        rows: &[(ItemKey, String)],
+        kind: &str,
+    ) -> rusqlite::Result<HashMap<ItemKey, Change>> {
+        let tx = self.conn.unchecked_transaction()?;
+        let has_earlier_run: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM runs WHERE id < ?1 AND status IN ('complete','partial'))",
+            [run],
+            |r| r.get(0),
+        )?;
+        let mut changes = HashMap::new();
+        for (key, state) in rows {
+            let id = key.to_string();
+            let previous: Option<String> = tx
+                .query_row(
+                    "SELECT last_state FROM seen_items WHERE item_key = ?1",
+                    [&id],
+                    |r| r.get(0),
+                )
+                .map(Some)
+                .or_else(|e| match e {
+                    rusqlite::Error::QueryReturnedNoRows => Ok(None),
+                    other => Err(other),
+                })?;
+            let change = match previous {
+                None if has_earlier_run => Change::New,
+                None => Change::Same,
+                Some(prev) if &prev != state => Change::StateChanged,
+                Some(_) => Change::Same,
+            };
+            tx.execute(
+                "INSERT INTO seen_items (item_key, kind, first_seen_run, last_seen_run, last_state)
+                 VALUES (?1, ?4, ?2, ?2, ?3)
+                 ON CONFLICT(item_key) DO UPDATE
+                   SET last_seen_run = excluded.last_seen_run, last_state = excluded.last_state",
+                params![id, run, state, kind],
+            )?;
+            changes.insert(key.clone(), change);
+        }
+        tx.commit()?;
+        Ok(changes)
+    }
+
+    /// Note that `suite_id` is waiting for approval. Already-known suites are left alone, so
+    /// `started_at` keeps the first time we saw the wait.
+    pub fn upsert_pending(
+        &self,
+        suite_id: &str,
+        repo: &str,
+        pr_number: u32,
+        started_at: DateTime<Utc>,
+        now: DateTime<Utc>,
+    ) -> rusqlite::Result<()> {
+        self.conn.execute(
+            "INSERT OR IGNORE INTO latency_samples
+               (kind, subject_id, repo, pr_number, started_at, hours, observed_at)
+             VALUES ('ci_approval', ?1, ?2, ?3, ?4, NULL, ?5)",
+            params![suite_id, repo, pr_number, started_at, now],
+        )?;
+        Ok(())
+    }
+
+    /// Suites still waiting (no recorded wait length yet), newest first, at most 100.
+    pub fn pending_approvals(&self) -> rusqlite::Result<Vec<PendingApproval>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT subject_id, repo, pr_number, started_at FROM latency_samples
+              WHERE kind = 'ci_approval' AND hours IS NULL
+              ORDER BY started_at DESC LIMIT ?1",
+        )?;
+        let rows = stmt.query_map([MAX_PENDING], |row| {
+            Ok(PendingApproval {
+                suite_id: row.get(0)?,
+                repo: row.get(1)?,
+                pr_number: row.get(2)?,
+                started_at: row.get(3)?,
+            })
+        })?;
+        rows.collect()
+    }
+
+    /// A pending suite was approved: record how long it waited. Only fills a still-open
+    /// row, so a repeated call cannot overwrite a recorded wait.
+    pub fn resolve_approval(
+        &self,
+        suite_id: &str,
+        hours: f64,
+        now: DateTime<Utc>,
+    ) -> rusqlite::Result<()> {
+        self.conn.execute(
+            "UPDATE latency_samples SET hours = ?1, observed_at = ?2
+              WHERE kind = 'ci_approval' AND subject_id = ?3 AND hours IS NULL",
+            params![hours.max(0.0), now, suite_id],
+        )?;
+        Ok(())
+    }
+
+    /// Median observed approval wait for `repo`, or `None` below 5 samples. Computed in Rust:
+    /// SQLite has no median function.
+    ///
+    /// **Biased:** a suite is only measured if a run saw it waiting, so waits shorter than the
+    /// gap between two runs are never sampled. The report words this as "observed waits".
+    pub fn approval_median(&self, repo: &str) -> rusqlite::Result<Option<ObservedWait>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT hours FROM latency_samples
+              WHERE kind = 'ci_approval' AND repo = ?1 AND hours IS NOT NULL",
+        )?;
+        let mut hours: Vec<f64> = stmt
+            .query_map([repo], |row| row.get(0))?
+            .collect::<Result<_, _>>()?;
+        if hours.len() < MIN_APPROVAL_SAMPLES {
+            return Ok(None);
+        }
+        hours.sort_by(f64::total_cmp);
+        let mid = hours.len() / 2;
+        let median = if hours.len() % 2 == 1 {
+            hours[mid]
+        } else {
+            (hours[mid - 1] + hours[mid]) / 2.0
+        };
+        Ok(Some(ObservedWait {
+            median_hours: median,
+            samples: hours.len() as u32,
+        }))
+    }
+
+    /// The cached policy verdict for `repo`, if any.
+    /// Cached score inputs for `repo`, with when they were fetched. An unreadable row is a miss.
+    pub fn stats_get(
+        &self,
+        repo: &str,
+    ) -> rusqlite::Result<Option<(crate::score::RepoStats, DateTime<Utc>)>> {
+        let row = self
+            .conn
+            .query_row(
+                "SELECT detail, fetched_at FROM repo_stats WHERE repo = ?1",
+                [repo],
+                |row| Ok((row.get::<_, String>(0)?, row.get::<_, DateTime<Utc>>(1)?)),
+            )
+            .optional()?;
+        Ok(row.and_then(|(detail, at)| {
+            serde_json::from_str::<crate::score::RepoStats>(&detail)
+                .ok()
+                .map(|s| (s, at))
+        }))
+    }
+
+    pub fn stats_put(
+        &self,
+        repo: &str,
+        stats: &crate::score::RepoStats,
+        now: DateTime<Utc>,
+    ) -> rusqlite::Result<()> {
+        let detail = serde_json::to_string(stats)
+            .map_err(|e| conversion_error(0, format!("cannot encode repo stats: {e}")))?;
+        self.conn.execute(
+            "INSERT OR REPLACE INTO repo_stats (repo, detail, fetched_at) VALUES (?1, ?2, ?3)",
+            params![repo, detail, now],
+        )?;
+        Ok(())
+    }
+
+    pub fn policy_get(&self, repo: &str) -> rusqlite::Result<Option<CachedPolicy>> {
+        let row = self
+            .conn
+            .query_row(
+                "SELECT detail, fingerprint, fetched_at FROM repo_policy WHERE repo = ?1",
+                [repo],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, DateTime<Utc>>(2)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((detail, fingerprint, fetched_at)) = row else {
+            return Ok(None);
+        };
+        // A row we cannot read (written by a different version) is a cache miss, not an error.
+        match serde_json::from_str::<Verdict>(&detail) {
+            Ok(verdict) => Ok(Some(CachedPolicy {
+                verdict,
+                fingerprint,
+                fetched_at,
+            })),
+            Err(e) => {
+                tracing::warn!(repo, error = %e, "ignoring an unreadable cached policy");
+                Ok(None)
+            }
+        }
+    }
+
+    pub fn policy_put(
+        &self,
+        repo: &str,
+        verdict: &Verdict,
+        fingerprint: &str,
+        now: DateTime<Utc>,
+    ) -> rusqlite::Result<()> {
+        let detail = serde_json::to_string(verdict)
+            .map_err(|e| conversion_error(0, format!("cannot encode the verdict: {e}")))?;
+        self.conn.execute(
+            "INSERT OR REPLACE INTO repo_policy
+               (repo, level, quote, source_url, fingerprint, detail, fetched_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                repo,
+                verdict.level.as_str(),
+                verdict.quote,
+                verdict.source_url,
+                fingerprint,
+                detail,
+                now
+            ],
         )?;
         Ok(())
     }
