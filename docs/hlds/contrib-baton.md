@@ -80,7 +80,7 @@ Commands:
 
 **`rules.toml`.** A data file, so people can fix policy and claim detection without knowing Rust.
 - **Contents:** `[[policy]]` entries (phrase regex, level, priority) and `[[claim]]` phrases.
-- **Shipping:** bundled at compile time with `include_str!`. A local file at `~/.config/contrib-baton/rules.toml` merges over it.
+- **Shipping:** bundled at compile time with `include_str!`. A local `rules.toml` in the platform config dir (see LLD turn-tracker §6.3) merges over it.
 - **Validation:** checked at load. An invalid regex exits 2 and names the line.
 
 ### Data Flow
@@ -98,7 +98,7 @@ sequenceDiagram
     C->>C: load config, rules.toml, token
     C->>K: run(RunConfig)
     K->>S: open (migrate, or move to .bak and recreate)
-    K->>G: viewer open PRs + reviews + threads + check suites (paged, 50/page)
+    K->>G: search open PRs by login + reviews + threads + check suites (paged, 50/page)
     G-->>K: PR data + rateLimit
     K->>K: turns::classify for each PR
     K->>S: read/write latency_samples, seen_items
@@ -114,12 +114,12 @@ sequenceDiagram
 ```
 
 **Rate-limit budget (estimate, to verify in Phase 1):**
-- PRs: 1–3 points
+- PRs: ~17 for 30 PRs (revised in the turn-tracker LLD from GitHub's cost formula)
 - searches: about 5
 - policy blobs: about 2
 - issue details: about 8
 
-Total: roughly 20 points per run. The goal ceiling is 100.
+Total: roughly 35 points per run. The goal ceiling is 100.
 
 ### Data Model
 
@@ -181,7 +181,7 @@ Everything in the DB can be fetched again. That's why losing the file (the dispo
 graph LR
     A[Contributor] -->|contrib-baton run| R[Local report.html]
     A -->|contrib-baton doctor| D[Token/scope/DB check]
-    B[GitHub Action, daily] -->|run with GITHUB_TOKEN secret| P[report on GitHub Pages]
+    B[GitHub Action, daily] -->|GITHUB_TOKEN + github.login in config| P[report on GitHub Pages]
     M[Community member] -->|PR to rules.toml| X[Better policy detection for all users]
 ```
 
@@ -204,7 +204,7 @@ graph LR
 
 ### Blocking HTTP (ureq)
 - **Pros:** simpler code and faster builds.
-- **Cons:** sequential fetches. It also teaches less of the async Rust that backend roles use.
+- **Cons:** sequential fetches only.
 - **Why not:** parallel policy-file fetches cut wall time on cache misses, and tokio + reqwest is the ecosystem standard, so crates and examples are plentiful.
 
 ### maud, or JSON + a JavaScript page
@@ -223,7 +223,7 @@ graph LR
 - **Why not:** the problems in PROBLEMS.md already cost contributors real work: lost claims and removed contributions.
 
 ### Chosen: async Rust workspace, typed GraphQL, SQLite cache, askama, rules.toml
-- **Why:** the fewest API calls, history for scoring, community-editable rules, and a stack that matches backend and database job requirements.
+- **Why:** the fewest API calls, history for scoring, community-editable rules, and a single binary users can download.
 - **Downsides accepted:** see section 7.
 
 ## 6. Cross-Cutting Concerns
@@ -231,7 +231,7 @@ graph LR
 - **Security:**
   - The token is read from an environment variable or `gh`. It's never written to the DB, the report, or the logs (redacted in the tracing layer).
   - The `github` module exposes only query functions.
-  - A test asserts that no GraphQL mutation or REST POST/PATCH/PUT/DELETE exists in the codebase.
+  - A test asserts there is exactly one HTTP POST call site (to `/graphql`, query operations only) and no PUT/PATCH/DELETE anywhere.
   - All content fetched from GitHub is HTML-escaped by askama before rendering.
 - **Privacy:**
   - No telemetry.

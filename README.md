@@ -39,4 +39,4 @@ The design docs were drafted with AI assistance. Every decision in them was made
 
 ## License
 
-Not chosen yet. It will be decided before the first line of code lands.
+Dual-licensed under MIT OR Apache-2.0, the Rust ecosystem convention. The license files land with the first code commit.

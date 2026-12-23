@@ -20,6 +20,11 @@
       "state": "done",
       "at": "2026-12-23T17:10:24+05:30",
       "note": "archify showcase pass 9/9, browser check pass at 4 viewports"
+    },
+    "lld": {
+      "state": "done",
+      "at": "2026-12-23T17:39:12+05:30",
+      "note": "turn-tracker LLD: Phase 0+1, 67 specs traced"
     }
   },
   "log": [
@@ -42,7 +47,11 @@
     {
       "at": "2026-12-23T17:10:24+05:30",
       "msg": "done diagrams archify showcase pass 9/9, browser check pass at 4 viewports"
+    },
+    {
+      "at": "2026-12-23T17:39:12+05:30",
+      "msg": "done lld turn-tracker LLD: Phase 0+1, 67 specs traced"
     }
   ],
-  "updated": "2026-12-23T17:10:24+05:30"
+  "updated": "2026-12-23T17:39:12+05:30"
 }
