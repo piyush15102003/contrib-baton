@@ -17,7 +17,7 @@ Contributors juggling PRs and issues across many repos lose work to timing and i
 We'll learn from these and credit ideas we borrow.
 
 ## Goals
-1. **No dropped turns.** Every open PR/issue where the contributor owes a response is shown within one run, with time waiting. Target: 0 "your turn" items older than 72h that the report didn't surface (measured on the author's own history).
+1. **No dropped turns.** Every open PR/issue where the contributor owes a response is shown within one run, with time waiting. Target: 0 "your turn" items older than 72h that the report didn't surface (measured on the author's own history). v1 measures this on PRs; issue turns arrive with R10.
 2. **Win more claims.** Surface matching, unclaimed issues early. Target: median age of recommended issues at first sight < 24h; ≥ 30% of recommendations are still unclaimed 48h later.
 3. **Zero policy violations.** Never recommend a repo whose CONTRIBUTING bans AI or outside PRs without flagging it. Target: 100% of recommendations carry a policy level; 0 BAN repos in the default list.
 4. **Runs anywhere, free.** Works with a GitHub token only — no LLM, no server. Target: full report in < 60s for a user with ≤ 30 watched repos, within GitHub's rate limit.

@@ -3,20 +3,20 @@
 **HLD:** [contrib-baton](../hlds/contrib-baton.md) · **PRD:** [PRD](../PRD.md)
 **Author:** piyush15102003
 **Date:** 2026-12-23
-**Status:** Draft
+**Status:** Draft (review applied)
 **Depends on:** none (first LLD)
 
 Covers HLD §8 Phase 0 (workspace, CI, `store`, pinned schema, `doctor`) and Phase 1 (`turns`, CI-limbo detection, report skeleton, read-only guarantee). Policy, stack, issues and score get their own LLDs in Phases 2–3.
 
 ## 1. Traceability
 
-Covered 59 · Deferred 3 · Contradicted 5 (4 agreed, 1 pending OK)
+Covered 59 · Deferred 4 · Contradicted 5 (4 agreed, 1 pending OK) · Review findings F1–F11 applied 2026-12-23
 
 | ID | HLD § | Spec | Type | Status | Where |
 |---|---|---|---|---|---|
 | S-01 | §2 | Every open PR the user owes a response on appears, with days waiting; 0 YOUR_TURN > 72h unreported | REQ | Covered | §7.3 pagination fetches all pages; §7.5 report flags > 72h |
 | S-02 | §2 | Full report < 60 s for ≤ 30 repos | REQ | Covered | §7.6 timeouts; §12 perf test |
-| S-03 | §2 | < 100 GraphQL points per run | REQ | Covered | §6.2 cost math (~17 points for 30 PRs); §7.3 budget guard; logged per run |
+| S-03 | §2 | < 100 GraphQL points per run | REQ | Covered | §6.2 cost math (~28 points per search page regardless of result count; ~30 per run for ≤ 50 PRs); §7.3 budget guard; logged per run |
 | S-04 | §2 | Runs with only a GitHub token: no LLM, server or account | CON | Covered | §2, §10 |
 | S-05 | §2 | Non-goal: no write actions on GitHub | NON | Covered | §7.2 single POST site; §12 read-only tests |
 | S-06 | §2 | Non-goal: no AI in the core | NON | Covered | §10 (no LLM dependency in either `Cargo.toml`) |
@@ -50,7 +50,7 @@ Covered 59 · Deferred 3 · Contradicted 5 (4 agreed, 1 pending OK)
 | S-34 | §4 Tech | tracing with `--verbose`; token redaction in one place | RULE | Covered | §7.2 `Token` newtype (the one place); §10 |
 | S-35 | §4 Tech | wiremock + insta for tests | CON | Covered | §12 |
 | S-36 | §4 Use cases | Report sections in order: Your turn, Their turn (Claim now, Repo policies later) | REQ | Covered | §7.8 (Phase 1 renders the first two) |
-| S-37 | §4 Use cases | First run: `doctor` names any missing scope; empty Your-turn state | REQ | Covered | §7.9; §7.8 empty state |
+| S-37 | §4 Use cases | First run: `doctor` names any missing scope; empty Your-turn state | REQ | Covered | §7.9; §7.6 `run` also warns in the report (F5); §7.8 empty state |
 | S-38 | §4 Use cases | Rate-limited run: "incomplete: rate limited, resets HH:MM", exit 1 | REQ | Covered | §7.8 banner; §9 |
 | S-39 | §6 | Token never written to the DB, report or logs | RULE | Covered | §7.2 `Token`; §12 redaction tests |
 | S-40 | §6 | `github` exposes only query functions | RULE | Covered | §7.2 |
@@ -65,24 +65,25 @@ Covered 59 · Deferred 3 · Contradicted 5 (4 agreed, 1 pending OK)
 | S-49 | §8 P0 | `store` tests for open, migrate and `.bak` recovery | REQ | Covered | §12 |
 | S-50 | §8 P0 | Pinned schema plus one typed `viewer { login }` query | REQ | Covered | §6.2 `Viewer` |
 | S-51 | §8 P0 | `doctor`: token source, scopes, rate limit, DB status | REQ | Covered | §7.9 |
-| S-52 | §8 P1 | `turns` table-driven tests, ≥ 15 cases | REQ | Covered | §12 (18 cases listed) |
-| S-53 | §8 P1 | CI limbo verified against a real `action_required` PR | REQ | Covered | §12 live-fixture task |
+| S-52 | §8 P1 | `turns` table-driven tests, ≥ 15 cases | REQ | Covered | §12 (20 cases listed) |
+| S-53 | §8 P1 | CI limbo verified against a real `action_required` PR | REQ | Covered | §12 live-fixture task; shown on every row via `ci_limbo_since` (§4.2, F1) |
 | S-54 | §8 P1 | Report: Your turn, Their turn, empty state, incomplete banner | REQ | Covered | §7.8 |
 | S-55 | §8 P1 | Read-only test; token redaction test | REQ | Covered | §12 |
-| S-56 | PRD R2 | Repo's median time-to-CI-approval shown when ≥ 5 samples | REQ | Covered | §7.4 `approval_median`; §7.6 sampling |
+| S-56 | PRD R2 | Repo's median time-to-CI-approval shown when ≥ 5 samples | REQ | Covered | §7.4 `approval_median`; §7.6 samples every ACTION_REQUIRED suite (F1); §7.8 bias-aware wording (F4) |
 | S-57 | PRD R7 | One self-contained file; works offline; light/dark; readable on mobile | REQ | Covered | §7.8 |
 | S-58 | PRD R1 | Unknown is shown as UNKNOWN, never guessed | RULE | Covered | §7.1 rule 0 |
 | S-59 | README | License chosen before the first code | CON | Covered | §3 (`MIT OR Apache-2.0`, two files) |
 | S-60 | §4 | `rules.toml` bundling, override and validation | RULE | Deferred | Phase 2 `policy` LLD. Not needed by the turn tracker. |
 | S-61 | §6 | The Action template warns that Pages output is public | RULE | Deferred | P1 Action-template work. This LLD only makes the Action *possible* (S-63). |
+| S-68 | PRD Goal 1 | Issues where the user owes a response (e.g. a maintainer replied on a claimed issue) | REQ | Deferred | P1 R10 stale-claims LLD. v1 measures Goal 1 on PRs; PRD annotated (review F7). |
 | S-62 | §7 | Weekly live-schema CI check | RISK | Deferred | Phase 3 per the HLD. Until then, drift shows up as a failed run with a GraphQL error. |
 | S-63 | §4 Use cases | Action runs "with GITHUB_TOKEN secret" (via `viewer`) | DEC | **Contradicted, agreed** | `viewer` is a bot in Actions. PRs are found by search on a login from config or `--login` (§6.2, §7.7). Agreed 2026-12-23. |
 | S-64 | §4 Data flow | "viewer open PRs" query | DEC | **Contradicted, agreed** | Replaced by `search(is:pr is:open author:LOGIN)` (§6.2). Agreed 2026-12-23. |
 | S-65 | §4 rules.toml | Local files under `~/.config/contrib-baton/` | CON | **Contradicted, agreed** | Platform-native dirs via the `dirs` crate, plus `CONTRIB_BATON_HOME` (§6.3). Agreed 2026-12-23. |
 | S-66 | §6 | "No REST POST/PATCH/PUT/DELETE in the codebase" | RULE | **Contradicted, agreed** | GraphQL queries are themselves HTTP POST. Restated: exactly one POST call site, to `/graphql`, sending only `query` operations; no PUT, PATCH or DELETE anywhere (§7.2, §12). Agreed 2026-12-23. |
-| S-67 | §4 Data flow | Rate budget: PRs cost 1–3 points | REQ | **Contradicted, pending OK** | GitHub's cost formula gives ~28 points per page of 50 PRs, ~17 for 30 PRs (§6.2). Still well under the 100-point goal (S-03). The HLD asked for this to be checked in Phase 1. |
+| S-67 | §4 Data flow | Rate budget: PRs cost 1–3 points | REQ | **Contradicted, pending OK** | GitHub's cost formula charges by the requested `first`/`last` limits, not by results: ~28 points per search page however many PRs it returns, so ~30 per run for ≤ 50 PRs (§6.2). Still well under the 100-point goal (S-03). The HLD asked for this to be checked in Phase 1. |
 
-**Out of scope for this LLD** (owned elsewhere): `policy`, `stack`, `issues` and `score` modules; Claim now and Repo policies report sections; `repo_policy` table (Phase 2 migration v2); cargo-dist releases; schema-drift CI. **Not in any requirement:** tracking issues the user has *claimed*, which PRD R1 doesn't cover. It goes to the P1 backlog, not here.
+**Out of scope for this LLD** (owned elsewhere): `policy`, `stack`, `issues` and `score` modules; Claim now and Repo policies report sections; `repo_policy` table (Phase 2 migration v2); cargo-dist releases; schema-drift CI. **Deferred, not dropped:** PRD Goal 1 says "every open PR/**issue** where the contributor owes a response", but R1 and the HLD cover PRs only. Issue turns are deferred to the P1 R10 (stale claims) LLD; see S-68. The PRD now says v1 measures Goal 1 on PRs.
 
 ## 2. Scope & Boundaries
 
@@ -118,6 +119,7 @@ contrib-baton/
 ├── rust-toolchain.toml           channel = "1.96" (pins MSRV for CI and contributors; see A1)
 ├── LICENSE-MIT, LICENSE-APACHE   official texts, unmodified
 ├── .github/workflows/ci.yml      §6.4
+├── .github/pull_request_template.md   checklist: read-only, no LLM crates, tests added, AI-use disclosure (§10)
 ├── schema/github.graphql         GitHub public schema, pinned; updated only on purpose
 ├── crates/core/                  package "contrib-baton-core" (lib)
 │   ├── Cargo.toml                graphql_client, reqwest{rustls-tls,json}, tokio, rusqlite{bundled},
@@ -173,7 +175,7 @@ Plain structs filled by `github::convert`, consumed by `turns`. No GraphQL types
 |---|---|---|
 | `ItemKey` | `forge: Forge` (enum, only `GitHub`), `repo: String` (`owner/name`), `number: u32` | `Display` = `github:owner/name#123` (S-08) |
 | `Actor` | `login: String`, `is_bot: bool` | `is_bot` = GraphQL `__typename == "Bot"` or login ends with `[bot]` |
-| `PrSnapshot` | `key`, `title`, `url`, `is_draft`, `created_at`, `updated_at`, `mergeable: Mergeable`, `review_decision: Option<ReviewDecision>`, `reviews: Vec<Review>`, `threads: Vec<ThreadTail>`, `threads_truncated: bool`, `comments: Vec<Comment>`, `head: Option<HeadCommit>`, `partial: Option<String>` | `partial` = name of a missing field when GraphQL returned errors for this node. It forces `Unknown`. |
+| `PrSnapshot` | `key`, `title`, `url`, `is_draft`, `created_at`, `updated_at`, `mergeable: Mergeable`, `review_decision: Option<ReviewDecision>`, `opinionated: Vec<Review>` (latest opinionated review **per reviewer**), `commented: Vec<Review>` (last 10 COMMENTED reviews), `threads: Vec<ThreadTail>`, `threads_truncated: bool`, `comments: Vec<Comment>`, `head: Option<HeadCommit>`, `partial: Option<String>` | `partial` = name of a missing field when GraphQL returned errors for this node, **or** a window that may hide data (see §11). It forces `Unknown`. |
 | `Mergeable` | `Mergeable \| Conflicting \| Unknown` | GitHub computes this lazily, so `Unknown` is normal and is **not** treated as a conflict |
 | `Review` | `author: Actor`, `state: ReviewState` (`Approved`, `ChangesRequested`, `Commented`, `Dismissed`, `Pending`), `submitted_at: Option<DateTime<Utc>>` | `Pending` reviews are ignored |
 | `ThreadTail` | `resolved: bool`, `last_author: Actor`, `last_at: DateTime<Utc>` | only the last comment of each thread is fetched |
@@ -200,14 +202,16 @@ pub struct ReportModel {
     pub warnings: Vec<String>,           // e.g. ".bak recovery", "search capped at 1000"
 }
 pub struct Section { pub kind: SectionKind, pub status: SectionStatus }
-pub enum SectionStatus { Complete, Incomplete { reason: String, resets_at: Option<DateTime<Utc>> } }
+pub enum SectionStatus { Complete, Incomplete { reason: String, resets_at: Option<DateTime<Utc>>, fetched: u32, total: u32 } }
 pub struct PrRow {
     pub key: ItemKey, pub title: String, pub url: String, pub turn: Turn,
     pub waiting_hours: f64,              // max(0, now - since); clamped for clock skew
     pub over_72h: bool,                  // YourTurn only (S-01)
     pub change: Change,                  // New | StateChanged | Same, from seen_items
-    pub repo_ci_median_hours: Option<f64>, // CiApproval rows only, ≥ 5 samples (S-56)
+    pub ci_limbo_since: Option<DateTime<Utc>>, // earliest head suite with ACTION_REQUIRED, on ANY row (review F1)
+    pub repo_ci_wait: Option<ObservedWait>,    // rows with ci_limbo_since only, ≥ 5 samples (S-56)
 }
+pub struct ObservedWait { pub median_hours: f64, pub samples: u32 } // biased sample, see §7.8 wording (review F4)
 ```
 
 ## 5. Migrations
@@ -286,7 +290,8 @@ query SearchOpenPrs($q: String!, $after: String) {
       ... on PullRequest {
         number title url isDraft createdAt updatedAt mergeable reviewDecision
         repository { nameWithOwner }
-        reviews(last: 20) { nodes { author { __typename login } state submittedAt } }
+        latestOpinionatedReviews(first: 20) { totalCount nodes { author { __typename login } state submittedAt } }
+        reviews(last: 10, states: [COMMENTED]) { nodes { author { __typename login } submittedAt } }
         reviewThreads(first: 50) { totalCount nodes { isResolved
           comments(last: 1) { nodes { author { __typename login } createdAt } } } }
         comments(last: 10) { nodes { author { __typename login } createdAt } }
@@ -298,7 +303,7 @@ query SearchOpenPrs($q: String!, $after: String) {
   }
 }
 ```
-**Cost** (GitHub: total connection requests ÷ 100): per page of 50 PRs, 1 search + 50×4 PR connections + 50×50 thread-comment connections + 50×1 suite connections = 2,751 → **~28 points**. For 30 PRs: **~17 points**. That revises HLD S-67 upward and stays inside the 100-point goal.
+**Cost** (GitHub: total connection requests ÷ 100, computed from the **requested** `first`/`last` limits, not from how many nodes come back): 1 search + 50×5 PR connections (opinionated reviews, commented reviews, threads, comments, commits) + 50×50 thread-comment connections + 50×1 suite connections = 2,801 → **~28 points per page, whether it returns 3 PRs or 50**. A run for ≤ 50 PRs ≈ 28 + 1 (`Viewer`) + 1 (`SuiteStarts`) ≈ **30 points**. That revises HLD S-67 upward and stays inside the 100-point goal. (Review F3 corrected an earlier "~17 for 30 PRs", which wrongly scaled cost by result count.)
 
 **`suite_starts.graphql`**: used only for suites the DB holds as pending approval (§7.6).
 ```graphql
@@ -366,13 +371,13 @@ Bots are ignored as *people* (rules 3–5) but their CI suites count (rule 2).
 | 0 | `pr.partial` is set | `Unknown { missing }` | n/a. **Never guess** (S-58) |
 | 1 | `mergeable == Conflicting` | `YourTurn(Conflict)` | `updated_at`, `since_exact = false` |
 | 2 | Any head suite's conclusion is `Failure`, `TimedOut` or `StartupFailure` | `YourTurn(CiFailing{names})` | latest failing suite `updated_at` |
-| 3 | A non-bot reviewer's latest review is `ChangesRequested` with `submitted_at > my_last_activity` | `YourTurn(ChangesRequested{by})` | that `submitted_at` |
+| 3 | A non-bot reviewer's entry in `opinionated` is `ChangesRequested` with `submitted_at > my_last_activity` | `YourTurn(ChangesRequested{by})` | that `submitted_at` |
 | 4 | Count of unresolved threads whose `last_author` is someone else and not a bot is > 0 | `YourTurn(UnresolvedThreads{count})` | latest such `last_at` |
-| 5 | The latest non-bot comment or `Commented` review by someone else is newer than `my_last_activity` | `YourTurn(NewComment{by})` | its time |
+| 5 | The latest non-bot entry in `comments` or `commented` by someone else is newer than `my_last_activity` | `YourTurn(NewComment{by})` | its time |
 | 6 | `is_draft` | `YourTurn(Draft)` | `my_last_activity` |
 | 7 | Any head suite's conclusion is `ActionRequired` | `TheirTurn(CiApproval)` | earliest such suite `created_at` |
 | 8 | `review_decision == Approved` | `TheirTurn(AwaitingMerge)` | latest `Approved` `submitted_at` |
-| 9 | Some reviewer's latest review is `ChangesRequested`, older than `my_last_activity` | `TheirTurn(ReReview)` | `my_last_activity` |
+| 9 | Some reviewer's entry in `opinionated` is `ChangesRequested`, older than `my_last_activity` | `TheirTurn(ReReview)` | `my_last_activity` |
 | 10 | otherwise | `TheirTurn(AwaitingReview)` | `max(my_last_activity, created_at)` |
 
 **Why this order:**
@@ -382,6 +387,8 @@ Bots are ignored as *people* (rules 3–5) but their CI suites count (rule 2).
 
 **Sharp edges, to keep in code comments:**
 - Rule 4 only sees the first 50 threads (`threads_truncated`). The count shows "50+".
+- Rules 3 and 9 read `latestOpinionatedReviews`, which keeps one review per reviewer, so a busy PR can't push an old CHANGES_REQUESTED out of a time window (review F6). More than 20 reviewers → `partial`.
+- Rule 5 reads the last 10 comments and last 10 COMMENTED reviews. If either window is **full of bot entries**, an older human comment could be hidden, so `convert` sets `partial = "comment window full of bots"` and the PR shows as Unknown instead of a guess.
 - Rule 5 uses timestamps, not text. "Question addressed to the user" (PRD R1) is approximated as "someone else spoke after you did". Reading comment text would need NLP, which the non-goals exclude.
 
 ### 7.2 `github::Client`: the read-only boundary
@@ -392,7 +399,8 @@ pub struct Client { http: reqwest::Client, endpoint: Url, token: Token, last_sco
 impl Client {
     pub fn new(token: Token, endpoint: Url) -> Result<Self, GithubError>;
     pub async fn viewer(&self) -> Result<ViewerInfo, GithubError>;
-    pub async fn open_prs(&self, login: &str, budget: &mut Budget) -> Result<OpenPrs, GithubError>;
+    pub async fn open_prs(&self, login: &str, budget: &mut Budget) -> Result<OpenPrs, GithubError>; // Err only for Unauthorized
+    // pub struct OpenPrs { pub prs: Vec<PrSnapshot>, pub total: u32 /* issueCount */, pub stopped: Option<GithubError> }
     pub async fn suite_starts(&self, ids: &[String], budget: &mut Budget) -> Result<Vec<SuiteStart>, GithubError>;
     pub fn token_scopes(&self) -> Option<String>; // X-OAuth-Scopes header from the last response
 }
@@ -428,6 +436,7 @@ async fn post_query<Q: GraphQLQuery>(&self, vars: Q::Variables) -> Result<Respon
 
 - **Pagination:**
   - `open_prs` loops `SearchOpenPrs` pages until `hasNextPage == false`, deduplicating by `ItemKey`.
+  - A non-fatal error on page *n* **keeps pages 1…n−1**: it returns `Ok(OpenPrs { prs: so_far, total: issueCount, stopped: Some(err) })`. Only `Unauthorized` returns `Err` (review F2; HLD §3 "every section that finished renders").
   - If `issueCount > 1000`, GitHub's search cap, it returns what it got plus warning `search capped at 1000 open PRs`.
 - **Budget guard:**
   - `Budget { remaining: Option<u32>, resets_at: Option<DateTime<Utc>>, last_cost: u32 }`.
@@ -493,12 +502,16 @@ login  = cfg.login or client.viewer().login
          if viewer fails with Unauthorized → FatalError::Auth
          if viewer login ends with "[bot]" or viewer is forbidden → FatalError::LoginRequired
 budget = Budget::new()
+if client.token_scopes() is Some(s) and "repo" not in s:      # classic token without repo (F5)
+    warnings += "Private repos not included: token lacks scope `repo`"
 prs    = client.open_prs(login, &mut budget)
-         Err(e non-fatal) → mark YourTurn+TheirTurn Incomplete(reason from e); prs = []
          Err(Unauthorized) → FatalError::Auth
+         Ok(OpenPrs { prs, total, stopped: Some(e) }) →
+             keep prs; mark YourTurn+TheirTurn Incomplete { reason: e, fetched: prs.len(), total }
 turns  = prs.map(|pr| classify(pr, login, now))
 # CI-approval samples (S-56): best effort, never marks a section incomplete
-for each pr with TheirTurn(CiApproval): store.upsert_pending(suite.id, …)
+for each pr, for each head suite with conclusion ACTION_REQUIRED:      # every PR, not just TheirTurn (F1)
+    store.upsert_pending(suite.id, repo, number, suite.created_at, now)
 pending = store.pending_approvals()
 if pending non-empty and budget.allow(≈1 + len/100):
     for s in client.suite_starts(ids):
@@ -507,6 +520,8 @@ if pending non-empty and budget.allow(≈1 + len/100):
 changes = store.record_seen(run_id, prs.map(key, state_code(turn)))
 model   = build ReportModel (sort; medians via approval_median; warnings += store.recovery)
 store.finish_run(run_id, Complete|Partial, budget.total_cost, incomplete)
+# RunGuard: created right after begin_run; its Drop calls finish_run(run_id, Failed, …)
+# unless disarmed by the line above, so every FatalError path records `failed` (F8)
 ```
 The orchestration holds no rules of its own. Classification is in `turns`, and persistence is in `store`.
 
@@ -530,7 +545,7 @@ Public repos need no scopes; private repos need `repo`.
 
 - **One file.** CSS is inline in `<style>`. No external fonts, scripts or images, so it works offline (S-57).
 - **Theme and layout.** Light/dark via `prefers-color-scheme`. A single-column layout under 600 px.
-- **Escaping.** askama escapes by default. `|safe` is **forbidden** on anything from `ReportModel` (S-41). A review rule and an XSS test enforce it.
+- **Escaping.** askama escapes by default. `|safe` is **forbidden** on anything from `ReportModel` (S-41). Enforced by two tests: one fails if any file in `templates/` contains `|safe`, and one renders a `<script>` title (§12) (F10).
 - **Structure, in order:**
   1. a header with the login and generated time
   2. warnings
@@ -539,7 +554,7 @@ Public repos need no scopes; private repos need `repo`.
   5. **Unknown**, if any rows
 
   Each section either:
-  - shows the incomplete banner, `Incomplete: rate limited, resets 14:20` in local time (S-38), or
+  - shows the incomplete banner **above whatever rows were fetched**, `Incomplete: fetched 100 of 143 PRs — rate limited, resets 14:20` in local time (S-38; PRD "with what was skipped"), or
   - shows rows, or
   - shows its empty state, e.g. `Nothing waiting on you.` (S-37).
 - **Row contents:**
@@ -549,7 +564,8 @@ Public repos need no scopes; private repos need `repo`.
   - waiting time ("3d 4h"; "~" when `since_exact = false`)
   - change badge
   - over-72h marker
-  - CI median ("approvals here usually take 18h") when present
+  - CI-approval badge with its age on **any** row where `ci_limbo_since` is set (F1)
+  - observed approval waits, worded so the bias is visible: `observed approval waits here: median 18h (n=6; waits shorter than your run interval aren't seen)` (review F4). Never phrased as "usually".
 - **Writing the file.** `render.rs` writes to `out.tmp`, then renames it over `out`, so a crash never leaves half a report.
 - **Visual design isn't settled here.** It belongs to the pipeline `ui` stage. This section fixes the content, order and safety rules only.
 
@@ -598,7 +614,7 @@ There are no user roles; it's a single-user local tool. What the token can see d
 | Concern | How this feature satisfies it |
 |---|---|
 | Read-only (S-05) | one private POST site to `/graphql`; documents are queries only; tests in §12 |
-| No LLM (S-06) | no AI or LLM crates in either `Cargo.toml`; reviewed in the PR template checklist |
+| No LLM (S-06) | `tests/readonly.rs` fails if `Cargo.lock` contains a known LLM SDK crate (list in the test); `.github/pull_request_template.md` asks contributors to confirm (F9) |
 | No telemetry (S-07) | the only network host is the configured GraphQL endpoint (plus the S-46 REST fallback on the same host) |
 | Token secrecy (S-39) | `Token` newtype; sensitive header; redaction tests |
 | Local data (S-42) | report and cache written only to the paths in §6.3; nothing uploaded |
@@ -618,12 +634,12 @@ There are no user roles; it's a single-user local tool. What the token can see d
 | Two runs at once | WAL + `busy_timeout=5000`; on lock timeout the second run uses an in-memory store and warns |
 | `gh` not installed | step 3 of token resolution is skipped silently |
 | GraphQL returns `data` and `errors` | affected PRs become `Unknown { missing }`; everything else classifies normally |
-| Suite approved and re-run before we saw it | the pending row is never created, so there's no sample; medians reflect only observed waits |
+| Suite approved and re-run before we saw it | the pending row is never created, so there's no sample. **Consequence:** samples are biased toward waits longer than the gap between runs, so the median overstates typical waits. The report wording says so (§7.8). Unbiased sampling via REST `run_started_at − created_at` is an option for later (A10). |
 | Rebase or force-push | `committed_date` moves, which correctly resets "my last activity" |
 
 ## 12. Test Plan
 
-**Unit: `turns::classify`** (`tests/turns_cases.rs`, table-driven, 18 cases; S-52 needs ≥ 15)
+**Unit: `turns::classify`** (`tests/turns_cases.rs`, table-driven, 20 cases; S-52 needs ≥ 15)
 1. partial data → Unknown
 2. conflicting → YourTurn(Conflict), `since_exact` false
 3. failing CI → YourTurn(CiFailing)
@@ -638,10 +654,12 @@ There are no user roles; it's a single-user local tool. What the token can see d
 12. draft with no blockers → YourTurn(Draft)
 13. draft **with** changes requested → ChangesRequested (beats Draft)
 14. action_required suite → TheirTurn(CiApproval), since = suite created
-15. action_required **and** conflicting → YourTurn(Conflict)
+15. action_required **and** conflicting → YourTurn(Conflict), and the row's `ci_limbo_since` is still set (F1)
 16. approved → TheirTurn(AwaitingMerge)
 17. no reviews → TheirTurn(AwaitingReview), since = max(last push, created)
 18. `mergeable` UNKNOWN with nothing else → AwaitingReview (not Unknown, not Conflict)
+19. CHANGES_REQUESTED followed by 25 COMMENTED reviews from others → still YourTurn(ChangesRequested) via `opinionated` (F6)
+20. last 10 comments all from bots → Unknown { "comment window full of bots" } (F6)
 
 **Unit: `store`** (S-49)
 - fresh file → `user_version` 1, all three tables exist
@@ -676,7 +694,14 @@ There are no user roles; it's a single-user local tool. What the token can see d
 
 **CLI exit codes** (`exit_codes.rs`, assert_cmd): one test per row of §9.
 
-**Performance** (S-02): wiremock with 30 PRs at 200 ms simulated latency per page → the run completes in < 5 s.
+**Performance** (S-02): wiremock with 3 pages (130 PRs) at 5 s latency each → the run completes in < 60 s and fetches each page exactly once. Phase 1 DoD also records the live run time (F11).
+
+**Review-fix tests**
+- rate limit on page 3 of 3 → the 100 PRs from pages 1–2 render, banner reads `fetched 100 of 143` (F2)
+- PR with an unresolved thread **and** an ACTION_REQUIRED suite → YourTurn row with the CI-approval badge; a pending sample is recorded (F1)
+- classic token without `repo` → report warning present; with `repo` → absent (F5)
+- `FatalError::Auth` after `begin_run` → that `runs` row is `failed` (F8)
+- `templates/` contains no `|safe` (F10); `Cargo.lock` has no LLM SDK crates (F9)
 
 **Live check, manual, once in Phase 1** (S-46, S-53)
 1. Run `--verbose` against your real account while DataFusion #27837 (or any PR) is waiting for workflow approval.
@@ -698,6 +723,8 @@ There are no user roles; it's a single-user local tool. What the token can see d
 | A7 | Fine-grained PATs need Pull requests, Metadata and Checks read | From GitHub's permission docs; unverified | Low, docs only |
 | A8 | No pruning of `seen_items` | Growth is a few KB per year | Low |
 | A9 | "Question addressed to you" = someone else spoke after you did | Text analysis is out of scope (no NLP or LLM) | Medium, a rule change |
+| A10 | Approval waits come only from suites a run observed (biased toward long waits); wording discloses it | Avoids a second (REST) data source in Phase 1 (review F4) | Low: REST `actions/runs` sampling can replace it later |
+| A11 | Issue turns deferred to P1 R10 rather than dropped from PRD Goal 1 | Keeps the goal honest without growing v1 (review F7) | Low |
 
 ### Open questions
 | # | Question | Decider | Blocks |
@@ -714,7 +741,7 @@ There are no user roles; it's a single-user local tool. What the token can see d
 - A clean build time (target < 5 min) and an incremental build time (target < 30 s) are recorded in `docs/dev.md`.
 
 **Phase 1**
-- All 18 `turns` cases pass. The read-only, secrets, report and exit-code tests pass.
+- All 20 `turns` cases and the review-fix tests pass. The read-only, secrets, report and exit-code tests pass.
 - The live check is done and recorded as a fixture; §13 Q1 is answered.
 - `contrib-baton` on the maintainer's account produces a report that matches a manual check of every open PR: no YOUR_TURN item missed, and none older than 72 h left unmarked.
 - One run costs < 100 GraphQL points (logged).

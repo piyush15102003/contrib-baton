@@ -114,12 +114,12 @@ sequenceDiagram
 ```
 
 **Rate-limit budget (estimate, to verify in Phase 1):**
-- PRs: ~17 for 30 PRs (revised in the turn-tracker LLD from GitHub's cost formula)
+- PRs: ~28 per search page, whatever the result count (GitHub charges by requested limits; see the turn-tracker LLD §6.2)
 - searches: about 5
 - policy blobs: about 2
 - issue details: about 8
 
-Total: roughly 35 points per run. The goal ceiling is 100.
+Total: roughly 45 points per run. The goal ceiling is 100.
 
 ### Data Model
 
