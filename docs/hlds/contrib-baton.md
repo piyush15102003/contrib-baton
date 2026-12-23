@@ -1,4 +1,4 @@
-# High-Level Design: contrib-radar
+# High-Level Design: contrib-baton
 
 **Author:** piyush15102003
 **Date:** 2026-12-23
@@ -7,7 +7,7 @@
 
 ## 1. Context
 
-Open-source contributors with PRs and issues across many repos lose work to timing and to rules they can't see. Claims go to faster people, PRs sit in first-contributor CI approval for days, and projects that ban AI-assisted work delete contributions. Existing tools (goodfirstissue.dev, up-for-grabs, CodeTriage, GitHub notifications) list issues or dump events. None answers "whose turn is it, what can I win, and am I allowed to contribute here?". No code exists yet. This is a new Rust project.
+Open-source contributors with PRs and issues across many repos lose work to timing and to rules they can't see. Claims go to faster people, PRs sit in first-contributor CI approval for days, and projects that ban AI-assisted work delete contributions. Existing tools cover parts of this (issue lists, per-repo merge-likelihood checks, issue-availability scoring; see PRD § Prior art). None tracks whose turn it is across a contributor's open PRs or classifies AI policies into enforceable levels. No code exists yet. This is a new Rust project.
 
 ## 2. Goals & Non-Goals
 
@@ -27,7 +27,7 @@ Open-source contributors with PRs and issues across many repos lose work to timi
 
 ## 3. Design Overview
 
-contrib-radar is a single Rust binary that one user runs, about once a day, locally or in a GitHub Action. A run does seven steps:
+contrib-baton is a single Rust binary that one user runs, about once a day, locally or in a GitHub Action. A run does seven steps:
 1. Loads config and a GitHub token.
 2. Opens a local SQLite cache.
 3. Fetches the user's open PRs, candidate issues and repo policy files through typed GitHub GraphQL queries.
@@ -44,8 +44,8 @@ If a fetch stage fails or hits the rate limit, the other sections still render, 
 
 ```mermaid
 graph TD
-    User[User / GitHub Action] -->|CLI args, config.toml| CLI[contrib-radar CLI]
-    CLI -->|RunConfig| Core[contrib-radar-core]
+    User[User / GitHub Action] -->|CLI args, config.toml| CLI[contrib-baton CLI]
+    CLI -->|RunConfig| Core[contrib-baton-core]
     Core -->|GraphQL over HTTPS, async| GH[(GitHub GraphQL API)]
     Core -->|SQL| DB[(SQLite cache file)]
     Rules[rules.toml, bundled + local override] -->|parsed at start| Core
@@ -55,7 +55,7 @@ graph TD
 
 ### Components
 
-**`contrib-radar` (binary crate).** A thin shell with no business logic. It:
+**`contrib-baton` (binary crate).** A thin shell with no business logic. It:
 - parses args (clap) and loads `config.toml`
 - resolves the token: `GITHUB_TOKEN`, else the output of `gh auth token`, else exit 2 with instructions
 - calls the core
@@ -66,7 +66,7 @@ Commands:
 - `run` (default): produces the report.
 - `doctor`: checks the token, its scopes, the rate limit, and that the DB opens.
 
-**`contrib-radar-core` (library crate).** All logic, in seven modules. Each module is testable without the network.
+**`contrib-baton-core` (library crate).** All logic, in seven modules. Each module is testable without the network.
 
 | Module | Responsibility | Requirement |
 |---|---|---|
@@ -80,12 +80,12 @@ Commands:
 
 **`rules.toml`.** A data file, so people can fix policy and claim detection without knowing Rust.
 - **Contents:** `[[policy]]` entries (phrase regex, level, priority) and `[[claim]]` phrases.
-- **Shipping:** bundled at compile time with `include_str!`. A local file at `~/.config/contrib-radar/rules.toml` merges over it.
+- **Shipping:** bundled at compile time with `include_str!`. A local file at `~/.config/contrib-baton/rules.toml` merges over it.
 - **Validation:** checked at load. An invalid regex exits 2 and names the line.
 
 ### Data Flow
 
-One `contrib-radar run`:
+One `contrib-baton run`:
 
 ```mermaid
 sequenceDiagram
@@ -94,7 +94,7 @@ sequenceDiagram
     participant K as core
     participant S as SQLite
     participant G as GitHub GraphQL
-    U->>C: contrib-radar run
+    U->>C: contrib-baton run
     C->>C: load config, rules.toml, token
     C->>K: run(RunConfig)
     K->>S: open (migrate, or move to .bak and recreate)
@@ -179,13 +179,13 @@ Everything in the DB can be fetched again. That's why losing the file (the dispo
 
 ```mermaid
 graph LR
-    A[Contributor] -->|contrib-radar run| R[Local report.html]
-    A -->|contrib-radar doctor| D[Token/scope/DB check]
+    A[Contributor] -->|contrib-baton run| R[Local report.html]
+    A -->|contrib-baton doctor| D[Token/scope/DB check]
     B[GitHub Action, daily] -->|run with GITHUB_TOKEN secret| P[report on GitHub Pages]
     M[Community member] -->|PR to rules.toml| X[Better policy detection for all users]
 ```
 
-- **Daily check:** the user runs `contrib-radar` and opens `report.html`. The sections are, in order: Your turn, Their turn, Claim now, Repo policies.
+- **Daily check:** the user runs `contrib-baton` and opens `report.html`. The sections are, in order: Your turn, Their turn, Claim now, Repo policies.
 - **First run:** `doctor` reports any missing token scope by name. With no open PRs, "Your turn" shows an empty state.
 - **Rate-limited run:** every section that finished renders. The failed sections show "incomplete: rate limited, resets HH:MM". Exit code 1.
 - **Rule fix:** a contributor edits `rules.toml` and adds a labelled test case. No Rust knowledge is needed.
@@ -265,10 +265,10 @@ Status (tick when the phase's "usable after" check passes):
 - [ ] Phase 3: Issue finder + release (v0.3, launch bar)
 
 ### Phase 0: Skeleton
-- A workspace with `contrib-radar-core` and `contrib-radar`. CI runs `cargo fmt --check`, `clippy -D warnings` and `test` on Linux and Windows.
+- A workspace with `contrib-baton-core` and `contrib-baton`. CI runs `cargo fmt --check`, `clippy -D warnings` and `test` on Linux and Windows.
 - `store`: open, migrate with `user_version`, the `.bak` recovery path, and a test for each.
 - `schema/github.graphql` pinned. One typed `viewer { login }` query.
-- `contrib-radar doctor`: token source, scopes, rate limit, DB status.
+- `contrib-baton doctor`: token source, scopes, rate limit, DB status.
 - **Usable after:** `doctor` passes on the maintainer's machine. Clean and incremental build times are recorded.
 
 ### Phase 1: Turn tracker (v0.1)

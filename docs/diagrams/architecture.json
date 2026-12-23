@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "contrib-radar: one run, one report",
+    "title": "contrib-baton: one run, one report",
     "locale": "en",
     "output": "architecture.html",
     "quality_profile": "showcase",
@@ -62,7 +62,7 @@
     {
       "id": "cli",
       "type": "frontend",
-      "label": "contrib-radar",
+      "label": "contrib-baton",
       "sublabel": "CLI · clap",
       "pos": [
         250,
@@ -207,7 +207,7 @@
   "boundaries": [
     {
       "kind": "region",
-      "label": "contrib-radar-core (library)",
+      "label": "contrib-baton-core (library)",
       "wraps": [
         "github",
         "policy",

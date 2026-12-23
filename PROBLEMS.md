@@ -1,4 +1,4 @@
-# contrib-radar: problem list (draft v1, 2026-12-23)
+# contrib-baton: problem list (draft v1, 2026-12-23)
 
 Problems a contributor with years of experience at large projects (Apache, CNCF, Linux Foundation, company-backed OSS) actually hits.
 Each problem has its evidence, and the tool's answer to it. Every tool answer must also follow the non-negotiables at the bottom.

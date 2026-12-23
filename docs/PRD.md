@@ -1,9 +1,20 @@
-# contrib-radar — PRD (v1)
+# contrib-baton — PRD (v1)
 
 Status: draft · 2026-12-23 · Owner: piyush15102003 · Source: [PROBLEMS.md](../PROBLEMS.md)
 
 ## Problem statement
-Contributors juggling PRs and issues across many repos lose work to timing and invisible rules: claims lost to faster contributors within a day or two, PRs stuck in CI-approval limbo for days (DataFusion, clickhouse-java), and contributions removed by projects that ban AI-assisted work. Existing tools (goodfirstissue.dev, up-for-grabs, CodeTriage, GitHub notifications) only list issues or dump events; none answer "whose turn is it, what can I win, and am I allowed here?". Meanwhile maintainers are banning drive-by and AI-generated contributions (Godot, Zig, NetBSD, Gentoo, QEMU, tldraw, LLVM), and benchmarks show agents don't read contribution rules — so a tool that helps contributors must make them *more* respectful of maintainers, not less.
+Contributors juggling PRs and issues across many repos lose work to timing and invisible rules: claims lost to faster contributors within a day or two, PRs stuck in CI-approval limbo for days (DataFusion, clickhouse-java), and contributions removed by projects that ban AI-assisted work. Existing tools cover parts of this (see Prior art), but none tracks whose turn it is across a contributor's open PRs, classifies AI policies into enforceable levels, or guarantees read-only behaviour. Meanwhile maintainers are banning drive-by and AI-generated contributions (Godot, Zig, NetBSD, Gentoo, QEMU, tldraw, LLVM), and benchmarks show agents don't read contribution rules — so a tool that helps contributors must make them *more* respectful of maintainers, not less.
+
+## Prior art
+| Project | What it does | How contrib-baton differs |
+|---|---|---|
+| goodfirstissue.dev, up-for-grabs, CodeTriage | Curated or emailed issue lists by label/language | Personal: tracks your own PRs and ranks issues by winnability |
+| GitHub notifications | Every event, unprioritised | Classifies each PR as your turn / their turn with time waiting |
+| [lumpen-mya/contrib-radar](https://github.com/lumpen-mya/contrib-radar) | Per-repo check: outside-PR merge rate, time to merge, CLA/DCO, mentions of AI tools | We classify AI policy into BAN/RESTRICT/DISCLOSE/PERMIT with the quoted line, and track your PRs over time |
+| [Bryandero98/contrib-radar](https://github.com/Bryandero98/contrib-radar) | Scores good-first-issue availability (assignee, competing PRs, maintainer comments) | Same idea for issue filtering; we add turn tracking, policy levels, and a read-only guarantee |
+| [Zephyrex21/UpStream](https://github.com/Zephyrex21/github-contribution-radar) | Hosted web platform for discovery and contribution tracking | Local single binary, no account, no server, token never leaves the machine |
+
+We'll learn from these and credit ideas we borrow.
 
 ## Goals
 1. **No dropped turns.** Every open PR/issue where the contributor owes a response is shown within one run, with time waiting. Target: 0 "your turn" items older than 72h that the report didn't surface (measured on the author's own history).
@@ -71,7 +82,7 @@ Contributors juggling PRs and issues across many repos lose work to timing and i
 ## Success metrics
 **Leading (first 2 weeks after launch)**
 - Report run success rate ≥ 95% across reported runs (GitHub issues as the signal; no telemetry).
-- Time from downloading the prebuilt binary (or `cargo install contrib-radar`) to first report < 2 min for a new user (README walkthrough test).
+- Time from downloading the prebuilt binary (or `cargo install contrib-baton`) to first report < 2 min for a new user (README walkthrough test).
 - Policy classifier: ≥ 80% agreement with a hand-labelled set of 50 repos; UNKNOWN ≤ 30%.
 
 **Lagging (60–90 days)**
@@ -82,7 +93,7 @@ Contributors juggling PRs and issues across many repos lose work to timing and i
 | Question | Owner | Blocking? |
 |---|---|---|
 | ~~Language~~ **Decided 2026-12-23: Rust.** Why: single static binary with no runtime for users to install; tokio + reqwest suit parallel API calls; compile-time checking for GraphQL queries and SQL-backed history. Cost accepted: fewer casual contributors than TypeScript; mitigated with prebuilt release binaries. | user | resolved |
-| Name: keep `contrib-radar`? Check npm/GitHub availability. | user | Yes — before ship |
+| Name: keep `contrib-baton`? Check npm/GitHub availability. | user | Yes — before ship |
 | How to detect "claim" comments reliably across languages ("I'll take this", "/assign", "can I work on this")? | engineering | No |
 | Policy classifier: regex rules only, or rules + small labelled dataset? v1 = rules; measure against 50 labelled repos. | engineering | No |
 | Licence: MIT vs Apache-2.0? | user | No |
