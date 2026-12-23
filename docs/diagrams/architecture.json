@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "contrib-radar: one run, one report",
+    "locale": "en",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "turns-path",
+        "label": "Whose turn is it",
+        "focus": [
+          "user",
+          "cli",
+          "github",
+          "ghapi",
+          "turns",
+          "report"
+        ],
+        "note": "Open PRs are fetched in one GraphQL query and classified YOUR_TURN or THEIR_TURN."
+      },
+      {
+        "id": "policy-path",
+        "label": "Am I allowed here",
+        "focus": [
+          "github",
+          "rules",
+          "policy",
+          "store"
+        ],
+        "note": "Contribution files are classified by rules.toml and cached by blob OID."
+      },
+      {
+        "id": "claim-path",
+        "label": "What can I win",
+        "focus": [
+          "github",
+          "issues",
+          "score",
+          "report"
+        ],
+        "note": "Candidate issues are filtered for assignees, linked PRs and claims, then ranked."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Contributor",
+      "sublabel": "terminal or daily Action",
+      "pos": [
+        40,
+        200
+      ],
+      "size": [
+        140,
+        64
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "contrib-radar",
+      "sublabel": "CLI · clap",
+      "pos": [
+        250,
+        200
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "tag": "exit 0 / 1 / 2"
+    },
+    {
+      "id": "report",
+      "type": "frontend",
+      "label": "report.html",
+      "sublabel": "askama, self-contained",
+      "pos": [
+        250,
+        330
+      ],
+      "size": [
+        140,
+        64
+      ]
+    },
+    {
+      "id": "ghapi",
+      "type": "external",
+      "label": "GitHub GraphQL",
+      "sublabel": "5,000 points / hour",
+      "brand": "github",
+      "pos": [
+        470,
+        40
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "read-only"
+    },
+    {
+      "id": "github",
+      "type": "backend",
+      "label": "github",
+      "sublabel": "graphql_client · tokio",
+      "pos": [
+        470,
+        200
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "rules",
+      "type": "database",
+      "label": "rules.toml",
+      "sublabel": "policy + claim phrases",
+      "pos": [
+        720,
+        40
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "policy",
+      "type": "security",
+      "label": "policy",
+      "sublabel": "BAN … PERMIT, UNKNOWN",
+      "pos": [
+        720,
+        200
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "issues",
+      "type": "backend",
+      "label": "issues + stack",
+      "sublabel": "assignee, PR, claim filters",
+      "pos": [
+        720,
+        330
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "turns",
+      "type": "backend",
+      "label": "turns",
+      "sublabel": "PR state machine",
+      "pos": [
+        470,
+        330
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "SQLite cache",
+      "sublabel": "rusqlite · disposable",
+      "brand": "sqlite",
+      "pos": [
+        970,
+        200
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "score",
+      "type": "backend",
+      "label": "score",
+      "sublabel": "every input shown",
+      "pos": [
+        970,
+        330
+      ],
+      "size": [
+        150,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "contrib-radar-core (library)",
+      "wraps": [
+        "github",
+        "policy",
+        "issues",
+        "turns",
+        "store",
+        "score"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "run",
+      "from": "user",
+      "to": "cli",
+      "label": "run",
+      "variant": "emphasis"
+    },
+    {
+      "id": "run-config",
+      "from": "cli",
+      "to": "github",
+      "label": "RunConfig",
+      "variant": "emphasis"
+    },
+    {
+      "id": "graphql",
+      "from": "github",
+      "to": "ghapi",
+      "label": "GraphQL · HTTPS",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "labelAt": [
+        545,
+        118
+      ]
+    },
+    {
+      "id": "policy-files",
+      "from": "github",
+      "to": "policy",
+      "label": "policy files"
+    },
+    {
+      "id": "candidates",
+      "from": "github",
+      "to": "issues",
+      "label": "candidates"
+    },
+    {
+      "id": "pr-data",
+      "from": "github",
+      "to": "turns",
+      "label": "PR data",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        545,
+        297
+      ]
+    },
+    {
+      "id": "rules-load",
+      "from": "rules",
+      "to": "policy",
+      "label": "rules",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        795,
+        140
+      ]
+    },
+    {
+      "id": "policy-cache",
+      "from": "policy",
+      "to": "store",
+      "label": "cache by OID"
+    },
+    {
+      "id": "rank",
+      "from": "issues",
+      "to": "score",
+      "label": "filtered"
+    },
+    {
+      "id": "render",
+      "from": "cli",
+      "to": "report",
+      "label": "askama render",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        320,
+        297
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One run",
+      "items": [
+        "~20 GraphQL points (estimate, verify in Phase 1)",
+        "Report in < 60 s for ≤ 30 repos",
+        "No LLM, no server, token stays local"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Safety",
+      "items": [
+        "Read-only: a test forbids mutations",
+        "Every policy verdict quotes its source line",
+        "UNKNOWN repos shown with a warning"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Failure",
+      "items": [
+        "Rate limit: partial report, exit 1",
+        "Corrupt DB: moved to .bak, rebuilt",
+        "Schema drift: weekly live CI check"
+      ]
+    }
+  ]
+}

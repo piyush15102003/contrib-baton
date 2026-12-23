@@ -6,7 +6,7 @@ Each problem has its evidence, and the tool's answer to it. Every tool answer mu
 ## A. Choosing what to work on
 1. **Labels can't be trusted.** "good first issue" is often stale, already fixed, or harder than it looks. Some active issues have no label at all.
    → Score issues by real signals: last maintainer activity, linked PRs or branches, assignee, "I'll take this" comments, closed duplicates.
-2. **The claim race.** Good issues get claimed within hours. Waiting cost us Paimon #11940 (2-day delay).
+2. **The claim race.** Good issues get claimed within hours. A two-day delay is often enough to lose one.
    → An issue-age clock plus an alert for new issues that match your stack. It shows "posted 3h ago, unclaimed". It never auto-claims.
 3. **Dead claims block issues.** Someone said "I'll take it" 4 months ago and did nothing.
    → Detect stale claims (claimed, then no PR after N days) and suggest a polite "is this still in progress?" comment. You write and post it yourself.
@@ -26,7 +26,7 @@ Each problem has its evidence, and the tool's answer to it. Every tool answer mu
    → A nudge timer per repo, based on that repo's own median review latency. Flags release freezes and code-freeze labels.
 10. **Rebase rot.** The PR conflicts after 2 weeks and nobody told you.
    → Alert on mergeable=CONFLICTING and on "behind main by N commits" when the repo requires the branch to be up to date.
-11. **Flaky versus real CI failures.** Your CI turns red because of infrastructure (we hit a Maven 429), not your code.
+11. **Flaky versus real CI failures.** Your CI turns red because of infrastructure (e.g. a package registry returning HTTP 429), not your code.
    → Compare the failing job with the same job on main. If it also fails there, label it "likely not your fault".
 12. **Lost context when you come back.** "What did the reviewer ask, and did I do it?"
    → A per-PR checklist of unresolved review threads, from the GraphQL `reviewThreads.isResolved` field.
@@ -51,7 +51,7 @@ Each problem has its evidence, and the tool's answer to it. Every tool answer mu
    - LLVM requires a human in the loop
    - Apache requires disclosure
    - storybook says "PRs must be opened by a real person"
-   - kysely deleted our comment
+   - projects remove claim comments and PRs that break their AI policy
    - RepoComplianceBench (July 2026): agents almost never read CONTRIBUTING and never refused banned repos
    → **Policy classifier:** for each repo, give a level of BAN / RESTRICT (with specific rules) / DISCLOSE / PERMIT / UNKNOWN, quoting the exact line and linking to it.
      - BAN repos are hidden from recommendations by default.

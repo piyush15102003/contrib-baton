@@ -3,14 +3,14 @@
 Status: draft · 2026-12-23 · Owner: piyush15102003 · Source: [PROBLEMS.md](../PROBLEMS.md)
 
 ## Problem statement
-Contributors juggling PRs and issues across many repos lose work to timing and invisible rules: claims lost to faster people (Paimon #11940, 2 days), PRs stuck in CI-approval limbo for days (DataFusion, clickhouse-java), and contributions removed by projects that ban AI-assisted work (kysely). Existing tools (goodfirstissue.dev, up-for-grabs, CodeTriage, GitHub notifications) only list issues or dump events; none answer "whose turn is it, what can I win, and am I allowed here?". Meanwhile maintainers are banning drive-by and AI-generated contributions (Godot, Zig, NetBSD, Gentoo, QEMU, tldraw, LLVM), and benchmarks show agents don't read contribution rules — so a tool that helps contributors must make them *more* respectful of maintainers, not less.
+Contributors juggling PRs and issues across many repos lose work to timing and invisible rules: claims lost to faster contributors within a day or two, PRs stuck in CI-approval limbo for days (DataFusion, clickhouse-java), and contributions removed by projects that ban AI-assisted work. Existing tools (goodfirstissue.dev, up-for-grabs, CodeTriage, GitHub notifications) only list issues or dump events; none answer "whose turn is it, what can I win, and am I allowed here?". Meanwhile maintainers are banning drive-by and AI-generated contributions (Godot, Zig, NetBSD, Gentoo, QEMU, tldraw, LLVM), and benchmarks show agents don't read contribution rules — so a tool that helps contributors must make them *more* respectful of maintainers, not less.
 
 ## Goals
 1. **No dropped turns.** Every open PR/issue where the contributor owes a response is shown within one run, with time waiting. Target: 0 "your turn" items older than 72h that the report didn't surface (measured on the author's own history).
 2. **Win more claims.** Surface matching, unclaimed issues early. Target: median age of recommended issues at first sight < 24h; ≥ 30% of recommendations are still unclaimed 48h later.
 3. **Zero policy violations.** Never recommend a repo whose CONTRIBUTING bans AI or outside PRs without flagging it. Target: 100% of recommendations carry a policy level; 0 BAN repos in the default list.
 4. **Runs anywhere, free.** Works with a GitHub token only — no LLM, no server. Target: full report in < 60s for a user with ≤ 30 watched repos, within GitHub's rate limit.
-5. **Adoption (business goal for the author).** Target: 100 GitHub stars and 10 outside users reporting usage within 60 days of launch.
+5. **Adoption.** Target: 100 GitHub stars and 10 outside users reporting usage within 60 days of launch.
 
 ## Non-goals
 - **No write actions on GitHub** (comment, claim, assign, PR, push). Why: the core trust promise; automated posting is exactly what maintainers are banning.
@@ -25,7 +25,7 @@ Contributors juggling PRs and issues across many repos lose work to timing and i
 - **Launch bar:** v0.3 (all P0) + README quick start + 50-repo hand-labelled policy test set.
 
 ## User stories
-**Active contributor (primary — the author)**
+**Active contributor (primary persona)**
 - As a contributor with 10+ open PRs, I want one list of items where I owe a reply, so that no reviewer waits on me unnoticed.
 - As a contributor, I want to know when a PR is stuck on maintainer CI approval and for how long, so that I ask at the right time instead of spamming.
 - As a contributor, I want unclaimed issues in my stack ranked by how winnable they are, so that I spend time on work that can merge.
@@ -45,7 +45,7 @@ Contributors juggling PRs and issues across many repos lose work to timing and i
 ### P0 — must have
 | # | Requirement | Acceptance criteria |
 |---|---|---|
-| R1 | **Turn tracker** for authored open PRs | Given an open PR, then it's classified YOUR_TURN (changes requested, unresolved threads, failing CI on our commit, conflict, question addressed to us) or THEIR_TURN (awaiting review, `action_required` CI, approved-awaiting-merge), with days in state. Unknown → shown as UNKNOWN, never guessed. |
+| R1 | **Turn tracker** for authored open PRs | Given an open PR, then it's classified YOUR_TURN (changes requested, unresolved threads, failing CI on the user's commit, conflict, question addressed to the user) or THEIR_TURN (awaiting review, `action_required` CI, approved-awaiting-merge), with days in state. Unknown → shown as UNKNOWN, never guessed. |
 | R2 | **CI-limbo detection** | `action_required` workflow runs on the head SHA are reported with age; repo's median time-to-approval shown when ≥ 5 samples. |
 | R3 | **Issue finder** | Candidate issues from (a) repos user contributed to, (b) repos in user's languages with `good first issue`/`help wanted`. Excluded: assigned, linked open PR, claim comment < 30 days old. Each shows age and score inputs. |
 | R4 | **Winnability score** | Transparent sum of: issue age, maintainer last activity, repo median time-to-first-review, outside-PR merge rate (90 days). Every input printed beside the score. |
@@ -71,17 +71,17 @@ Contributors juggling PRs and issues across many repos lose work to timing and i
 ## Success metrics
 **Leading (first 2 weeks after launch)**
 - Report run success rate ≥ 95% across reported runs (GitHub issues as the signal; no telemetry).
-- Time from `npx contrib-radar` to first report < 2 min for a new user (README walkthrough test).
+- Time from downloading the prebuilt binary (or `cargo install contrib-radar`) to first report < 2 min for a new user (README walkthrough test).
 - Policy classifier: ≥ 80% agreement with a hand-labelled set of 50 repos; UNKNOWN ≤ 30%.
 
 **Lagging (60–90 days)**
 - 100 stars, 10 outside users, ≥ 3 outside PRs (especially policy-dataset corrections).
-- Author: ≥ 2 extra merged PRs/month vs. December 2026 baseline, attributed to "Claim now" picks.
+- Maintainer dogfooding: ≥ 2 extra merged PRs/month vs. December 2026 baseline, from "Claim now" picks.
 
 ## Open questions
 | Question | Owner | Blocking? |
 |---|---|---|
-| Language: TypeScript (`npx`, adoption) vs Rust (binary, hiring signal)? Recommendation: TypeScript. | user | **Yes — before HLD** |
+| ~~Language~~ **Decided 2026-12-23: Rust.** Why: single static binary with no runtime for users to install; tokio + reqwest suit parallel API calls; compile-time checking for GraphQL queries and SQL-backed history. Cost accepted: fewer casual contributors than TypeScript; mitigated with prebuilt release binaries. | user | resolved |
 | Name: keep `contrib-radar`? Check npm/GitHub availability. | user | Yes — before ship |
 | How to detect "claim" comments reliably across languages ("I'll take this", "/assign", "can I work on this")? | engineering | No |
 | Policy classifier: regex rules only, or rules + small labelled dataset? v1 = rules; measure against 50 labelled repos. | engineering | No |
@@ -89,7 +89,7 @@ Contributors juggling PRs and issues across many repos lose work to timing and i
 
 ## Timeline
 - No hard deadline. Suggested phasing:
-  - **Phase 1 (v0.1):** R1, R2, R7, R8 — the turn tracker. Useful to the author immediately.
+  - **Phase 1 (v0.1):** R1, R2, R7, R8 — the turn tracker. Useful to the maintainer immediately (dogfooding).
   - **Phase 2 (v0.2):** R5, R6 — policy classifier + stack inference.
   - **Phase 3 (v0.3):** R3, R4 — issue finder + score. Public launch after this.
   - **Phase 4:** P1 items, by demand.
