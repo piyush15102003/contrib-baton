@@ -19,3 +19,9 @@ hosting = "github"
 install-updater = false
 # release.yml has one hand edit (PR path filter for the dry-run plan job); keep it.
 allow-dirty = ["ci"]
+
+# GitHub's macOS arm64 runners repeatedly failed to pick up the job ("not acquired by
+# Runner... capacity constraints"). Build the Apple Silicon binary on the Intel runner
+# instead; dist infers host x86_64-apple-darwin and cross-compiles.
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15-intel"
