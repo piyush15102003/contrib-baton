@@ -1,0 +1,16 @@
+[workspace]
+members = ["crates/core", "crates/cli"]
+resolver = "3"
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/piyush15102003/contrib-baton"
+authors = ["piyush15102003"]
+
+# Lints apply to every crate that opts in with `[lints] workspace = true`.
+# `unsafe_code = "forbid"` is a promise: nothing in *our* code uses `unsafe`.
+# (Dependencies like rusqlite do, internally. This only covers our own crates.)
+[workspace.lints.rust]
+unsafe_code = "forbid"

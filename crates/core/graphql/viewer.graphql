@@ -1,0 +1,13 @@
+# Who does this token belong to, and how much API budget is left?
+# Used by `doctor` and to resolve the login when none is configured.
+query Viewer {
+  viewer {
+    login
+  }
+  rateLimit {
+    cost
+    remaining
+    limit
+    resetAt
+  }
+}

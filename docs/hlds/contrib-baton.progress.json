@@ -1,0 +1,27 @@
+{
+  "hld": "docs/hlds/contrib-baton.md",
+  "phases": [
+    {
+      "number": 0,
+      "name": "Skeleton",
+      "status": "done",
+      "summary": "Workspace (core lib + cli bin, Rust 2024, unsafe forbidden), MIT+Apache licenses, CI (fmt/clippy/test on ubuntu+windows), PR template. store: open/migrate via user_version in one transaction, WAL, .bak recovery, in-memory fallback; 13 tests. github: Token (redacted Debug/Display), Client (single private POST path, one retry on 502-504/timeout, 401/403/429/RATE_LIMITED mapping, scopes header), typed Viewer query against pinned 1.6MB schema; 21 mock tests. Guards: readonly.rs fails on non-query GraphQL, extra HTTP verbs/POST sites, reqwest outside github/, LLM crates in Cargo.lock (proved by planting violations). cli: args, paths (CONTRIB_BATON_HOME), config (unknown keys warn), token resolution (GITHUB_TOKEN, GH_TOKEN, gh), doctor; 19 unit + 13 end-to-end tests. Results: 70 tests pass, fmt and clippy -D warnings clean. Real `doctor` run against GitHub passed (exit 0). Judgment calls: dirs only in cli crate; CONTRIB_BATON_API_URL env override (tests, future GHES); warn level does not fail doctor; InvalidToken treated as fatal; reqwest 0.13 feature `rustls`. NOT verified: CI on GitHub (nothing pushed). Build times (jobs=3 because ~800MB RAM was free; --all-targets): clean 9m38s (target <5m MISSED), incremental core 34s and cli 28s (target <30s: core MISSED by 4s). Peak memory not measured.",
+      "completed_at": "2026-12-23"
+    },
+    {
+      "number": 1,
+      "name": "Turn tracker (v0.1)",
+      "status": "pending"
+    },
+    {
+      "number": 2,
+      "name": "Policy + stack (v0.2)",
+      "status": "pending"
+    },
+    {
+      "number": 3,
+      "name": "Issue finder + release (v0.3, launch bar)",
+      "status": "pending"
+    }
+  ]
+}

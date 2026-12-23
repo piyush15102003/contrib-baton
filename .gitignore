@@ -1,1 +1,4 @@
 docs/diagrams/*.visual-check.*
+/target
+*.bak
+report.html
