@@ -543,7 +543,7 @@ Public repos need no scopes; private repos need `repo`.
 
 ### 7.8 Report template (`templates/report.html`)
 
-- **One file.** CSS is inline in `<style>`. No external fonts, scripts or images, so it works offline (S-57).
+- **One file.** CSS is inline in `<style>`. No external fonts, scripts or images, so it works offline (S-57). Since v0.3.1 the display font (Departure Mono, OFL) is embedded as one `data:font/woff2` URL; the offline test allows exactly that one `url(` and nothing else. Visual rules live in `DESIGN.md`.
 - **Theme and layout.** Light/dark via `prefers-color-scheme`. A single-column layout under 600 px.
 - **Escaping.** askama escapes by default. `|safe` is **forbidden** on anything from `ReportModel` (S-41). Enforced by two tests: one fails if any file in `templates/` contains `|safe`, and one renders a `<script>` title (§12) (F10).
 - **Structure, in order:**

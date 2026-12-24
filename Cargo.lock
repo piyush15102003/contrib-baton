@@ -365,7 +365,7 @@ dependencies = [
 
 [[package]]
 name = "contrib-baton"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "askama",
@@ -388,7 +388,7 @@ dependencies = [
 
 [[package]]
 name = "contrib-baton-core"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "chrono",
  "graphql_client",

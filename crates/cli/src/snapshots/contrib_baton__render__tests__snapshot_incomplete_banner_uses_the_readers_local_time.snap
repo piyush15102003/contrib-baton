@@ -3,20 +3,44 @@ source: crates/cli/src/render.rs
 expression: body(&html)
 ---
 
-<header>
-  <h1>Whose turn is it?</h1>
-  <p>octocat · generated 2026-12-10 17:30 UTC+05:30</p>
+<!--
+THESIS: A signal field, not an inbox. Every open PR is one bar; its position is how long it has waited. The only inverted plate on the page is the work that is yours. Refuses the grey-pill GitHub-clone list.
+OWN-WORLD: Pure black and pure white, nothing between. A pixel mono (Departure Mono) for titles and numbers, a plain mono for data, tabular figures, uppercase labels, 1px rules, thick vs hairline bars as the only encoding; light mode is the page inverted.
+STORY: In two seconds the reader sees how many PRs are theirs and which have waited longest, acts on the inverted plate, then glances at what to claim and why it scored.
+FIRST VIEWPORT: One ruled data line (login, time, counts); full-width wait field with the 72h rule; the inverted YOUR TURN plate starts above the fold with big wait numbers.
+FORM: Datamatics field (user-chosen challenger), seed 7a8e4364.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+-->
+<div class="wrap">
+
+<header class="head">
+  <h1>octocat</h1>
+  <span>2026-12-10 17:30 UTC+05:30</span>
+  <span><b>0</b>yours</span>
+  <span><b>1</b>theirs</span>
+  <span><b>0</b>to claim</span>
+  <span><b>0</b>repos read</span>
 </header>
 
 
-<p class="note">Private repos not included: token lacks scope `repo`</p>
+<p class="note" role="status">Private repos not included: token lacks scope `repo`</p>
 
 
+<div class="field-wrap">
+  <p class="cap">Whose turn is it</p>
+  <div class="field" role="img" aria-label="0 PRs waiting on you and 1 waiting on others; the longest has waited 5 h.">
+    <span class="rule" style="left: 53.86%"></span>
+    <span class="bar" style="left: 22.49%" title="acme/widgets#1 · 5 h · their turn"></span>
+  </div>
+  <div class="axis" aria-hidden="true"><span style="left: 8.70%">1h</span><span style="left: 40.41%">1d</span><span style="left: 53.86%">72h</span><span style="left: 64.40%">1w</span><span style="left: 82.61%">30d</span><span style="left: 100.00%">120d+</span></div>
+  <div class="legend" aria-hidden="true"><span><i class="t"></i>waiting on you</span><span><i class="h"></i>waiting on them</span><span>bar position = time waited, log scale</span></div>
+</div>
 
-<section>
-  <h2>Your turn <span class="count">(0)</span></h2>
+
+<section class="plate">
+  <h2>Your turn <span class="n">0</span></h2>
   
-  <p class="banner">Incomplete: fetched 100 of 143 PRs — rate limited, resets 15:30</p>
+  <p class="banner" role="status">Incomplete: fetched 100 of 143 PRs — rate limited, resets 15:30</p>
   
   
   <p class="empty">Nothing waiting on you.</p>
@@ -24,26 +48,30 @@ expression: body(&html)
 </section>
 
 <section>
-  <h2>Their turn <span class="count">(1)</span></h2>
+  <h2>Their turn <span class="n">1</span></h2>
   
-  <p class="banner">Incomplete: fetched 100 of 143 PRs — rate limited, resets 15:30</p>
+  <p class="banner" role="status">Incomplete: fetched 100 of 143 PRs — rate limited, resets 15:30</p>
   
   
-  <ul class="rows">
+  <table>
+    <thead><tr><th>Waited</th><th>Pull request</th><th>Why</th></tr></thead>
+    <tbody>
     
-    <li>
-      <div class="ref">acme/widgets#1</div>
-      <div class="title"><a href="https://github.com/acme/widgets/pull/1">Only one fetched</a></div>
-      <div class="meta">
+    <tr>
+      <td class="wait"><b>5</b><span class="u">h</span><span class="sr"> waiting 5h</span></td>
+      <td>
+        <div class="ref">acme/widgets#1</div>
+        <div class="title"><a href="https://github.com/acme/widgets/pull/1">Only one fetched</a></div>
+      </td>
+      <td class="why">
+        waiting for review
+        <div></div>
         
-        
-        
-        waiting for review · waiting 5h
-        
-      </div>
-    </li>
+      </td>
+    </tr>
     
-  </ul>
+    </tbody>
+  </table>
   
 </section>
 
@@ -51,7 +79,7 @@ expression: body(&html)
 
 
 <section>
-  <h2>Repo policies <span class="count">(0)</span></h2>
+  <h2>Repo policies <span class="n">0</span></h2>
   
   
   <p class="empty">No repos to check yet. Open a PR, or list repos under [watch] in config.toml.</p>
@@ -62,7 +90,9 @@ expression: body(&html)
 
 <footer>
   
-  <p>29 GraphQL points used. Read-only: contrib-baton never posts or changes anything on GitHub.</p>
+  <span>29 GraphQL points used.</span>
+  <span>Read-only: contrib-baton never posts or changes anything on GitHub.</span>
 </footer>
+</div>
 </body>
 </html>

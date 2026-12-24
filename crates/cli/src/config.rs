@@ -36,9 +36,10 @@ pub struct IssuesConfig {
     pub min_stars: Option<u32>,
 }
 
-/// `[score]`: weights of the four score terms. Missing keys keep their default.
+/// `[score]`: weights of the five score terms. Missing keys keep their default.
 #[derive(Debug, Default, Deserialize, PartialEq)]
 pub struct ScoreConfig {
+    pub task_fit: Option<f64>,
     pub freshness: Option<f64>,
     pub maintainer_activity: Option<f64>,
     pub review_speed: Option<f64>,
@@ -115,6 +116,7 @@ const KNOWN_SECTIONS: &[(&str, &[&str])] = &[
     (
         "score",
         &[
+            "task_fit",
             "freshness",
             "maintainer_activity",
             "review_speed",

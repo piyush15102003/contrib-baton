@@ -5,151 +5,274 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>contrib-baton: {{ login }}</title>
 <style>
-  :root { color-scheme: light dark; --fg: #1f2328; --muted: #656d76; --bg: #ffffff; --line: #d0d7de;
-          --warn-bg: #fff8c5; --warn-line: #d4a72c; --bad-bg: #ffebe9; --bad-line: #cf222e; --accent: #0969da; }
-  @media (prefers-color-scheme: dark) {
-    :root { --fg: #e6edf3; --muted: #8d96a0; --bg: #0d1117; --line: #30363d;
-            --warn-bg: #3d2e00; --warn-line: #9e6a03; --bad-bg: #490202; --bad-line: #f85149; --accent: #4493f8; }
-  }
+  @font-face { font-family: "Departure Mono"; font-display: swap;
+               src: url(data:font/woff2;base64,{{ font_b64 }}) format("woff2"); }
+  /* Two values only. Light mode is the same page inverted, not a second palette. */
+  :root { color-scheme: dark; --ink: #fff; --ground: #000;
+          --pixel: "Departure Mono", var(--mono-stack); --mono: var(--mono-stack); --mono-stack: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+  @media (prefers-color-scheme: light) { :root { color-scheme: light; --ink: #000; --ground: #fff; } }
   * { box-sizing: border-box; }
-  body { margin: 0 auto; max-width: 52rem; padding: 1.5rem 1rem 3rem; background: var(--bg); color: var(--fg);
-         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  a { color: var(--accent); }
-  header p, footer { color: var(--muted); font-size: 0.875rem; }
-  h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
-  h2 { margin: 2rem 0 0.5rem; font-size: 1.125rem; }
-  h2 .count { color: var(--muted); font-weight: 400; }
-  .note { padding: 0.5rem 0.75rem; border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 6px; margin: 0.5rem 0; }
-  .banner { padding: 0.5rem 0.75rem; border: 1px solid var(--bad-line); background: var(--bad-bg); border-radius: 6px; margin: 0.5rem 0; }
-  .empty { color: var(--muted); }
-  ul.rows { list-style: none; margin: 0; padding: 0; }
-  ul.rows li { padding: 0.625rem 0; border-top: 1px solid var(--line); }
-  ul.rows li:first-child { border-top: 0; }
-  .ref { font-size: 0.875rem; color: var(--muted); }
-  .title { font-weight: 600; }
-  .meta { font-size: 0.875rem; color: var(--muted); }
-  .tag { display: inline-block; padding: 0 0.4rem; margin-right: 0.25rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.75rem; }
-  .tag.over { border-color: var(--bad-line); color: var(--bad-line); }
-  .tag.ci { border-color: var(--warn-line); }
-  .lvl { display: inline-block; min-width: 5.5rem; text-align: center; padding: 0 0.4rem; margin-right: 0.5rem; border: 1px solid var(--line); border-radius: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em; }
-  .lvl.ban { border-color: var(--bad-line); background: var(--bad-bg); color: var(--bad-line); }
-  .lvl.restrict, .lvl.unknown { border-color: var(--warn-line); background: var(--warn-bg); }
-  blockquote { margin: 0.25rem 0; padding: 0 0 0 0.75rem; border-left: 3px solid var(--line); color: var(--fg); font-size: 0.9375rem; }
-  .score { display: inline-block; min-width: 2.25rem; text-align: center; padding: 0 0.4rem; margin-right: 0.5rem; border: 1px solid var(--accent); border-radius: 4px; font-size: 0.75rem; font-weight: 700; }
-  table.terms { border-collapse: collapse; font-size: 0.8125rem; color: var(--muted); margin: 0.25rem 0; }
-  table.terms td { padding: 0 0.75rem 0 0; vertical-align: top; }
-  ul.reasons { margin: 0.25rem 0 0 1rem; padding: 0; font-size: 0.875rem; color: var(--muted); }
-  @media (max-width: 600px) { body { padding: 1rem 0.75rem 2rem; } }
+  html { background: var(--ground); }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 400 15px/1.5 var(--mono);
+         font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 80rem; margin: 0 auto; padding: 0 2rem 4rem; }
+  a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 3px; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .up { text-transform: uppercase; letter-spacing: 0.08em; }
+  .small { font-size: 12px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Header: one ruled data line. The counts live on the section headings below. */
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 2rem; padding: 1.5rem 0 1rem;
+          border-bottom: 1px solid currentColor; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .head h1 { margin: 0 auto 0 0; font: 400 22px/1 var(--pixel); text-transform: none; letter-spacing: 0; }
+  .head b { font-weight: 400; font-family: var(--pixel); font-size: 22px; letter-spacing: 0; margin-right: 0.375rem; vertical-align: -2px; }
+
+  /* Wait field: one bar per open PR. Thick = waiting on you, hairline = on them. */
+  .field-wrap { margin: 2.5rem 0 0; }
+  .cap { margin: 0 0 1rem; font: 400 22px/1 var(--pixel); text-transform: uppercase; }
+  .field { position: relative; height: 9rem; border-bottom: 1px solid currentColor; overflow: hidden; }
+  .field .bar { position: absolute; bottom: 0; width: 1px; height: 46%; background: currentColor; transform: translateX(-50%); }
+  .field .bar.mine { width: 6px; height: 100%; }
+  .field .rule { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed currentColor; }
+  .axis { position: relative; height: 1.5rem; font-size: 12px; }
+  .axis span { position: absolute; top: 0.25rem; transform: translateX(-50%); white-space: nowrap; }
+  .axis span:first-child { transform: none; }
+  .axis span:last-child { transform: translateX(-100%); }
+  .legend { display: flex; gap: 2rem; flex-wrap: wrap; font-size: 12px; margin-top: 0.75rem; }
+  .legend i { display: inline-block; vertical-align: -2px; margin-right: 0.5rem; background: currentColor; }
+  .legend .t { width: 6px; height: 14px; } .legend .h { width: 1px; height: 14px; }
+
+  /* Sections. The one inverted plate is the work that is yours. */
+  section { margin-top: 3.5rem; }
+  h2 { display: flex; align-items: baseline; gap: 1rem; margin: 0 0 1.25rem; font: 400 33px/1 var(--pixel); text-transform: uppercase; }
+  h2 .n { font-size: 22px; }
+  .plate { background: var(--ink); color: var(--ground); padding: 2rem 2rem 1.5rem; margin-left: -2rem; margin-right: -2rem; }
+  .plate h2 { margin-top: 0; }
+  .note, .banner { border: 1px solid currentColor; padding: 0.625rem 0.875rem; margin: 0 0 1.25rem; }
+  .banner { border-width: 3px; }
+  .empty { margin: 0; padding: 1rem 0; border-top: 1px solid currentColor; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 400; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; padding: 0 1rem 0.5rem 0; }
+  td { vertical-align: top; padding: 0.875rem 1rem 0.875rem 0; border-top: 1px solid currentColor; }
+  td:last-child, th:last-child { padding-right: 0; }
+  .wait { width: 7.5rem; white-space: nowrap; }
+  .wait b { font: 400 33px/1 var(--pixel); }
+  .wait .u { font-size: 1rem; margin-left: 0.25rem; }
+  .ref { font-size: 12px; }
+  .title { font-size: 1rem; margin-top: 0.125rem; overflow-wrap: anywhere; }
+  .ref { overflow-wrap: anywhere; }
+  .why { width: 30%; }
+  .flag { display: inline-block; margin: 0.375rem 0.5rem 0 0; padding: 0 0.375rem; font-size: 12px; text-transform: uppercase;
+          letter-spacing: 0.08em; border: 1px solid currentColor; }
+  .flag.solid { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+  .plate .flag.solid { background: var(--ground); color: var(--ink); border-color: var(--ground); }
+  .sub { font-size: 12px; margin-top: 0.375rem; }
+
+  /* Issues to claim: the score is a number plus five bars, one per signal. */
+  .score { width: 9.5rem; white-space: nowrap; }
+  .score b { font: 400 33px/1 var(--pixel); display: inline-block; min-width: 3.5rem; }
+  .key { font-size: 12px; margin: -0.5rem 0 1rem; }
+  .key i { display: inline-block; width: 6px; height: 12px; vertical-align: -1px; margin: 0 0.25rem 0 0.75rem; background: currentColor; }
+  .key i.none { background: none; border: 1px dashed currentColor; }
+  .meter { display: inline-flex; align-items: flex-end; gap: 3px; height: 1.75rem; margin-left: 0.5rem; vertical-align: -2px; }
+  .meter i { display: block; width: 6px; background: currentColor; }
+  .meter i.none { background: none; height: 100%; border: 1px dashed currentColor; }
+  .lvl { width: 9rem; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .lvl .flag { margin-top: 0; }
+  details { margin-top: 0.5rem; font-size: 12px; }
+  summary { cursor: pointer; text-transform: uppercase; letter-spacing: 0.08em; width: max-content; }
+  details table { margin-top: 0.5rem; }
+  details td { padding: 0.25rem 1rem 0.25rem 0; border-top: 1px solid currentColor; }
+  details td.v { width: 3.5rem; }
+  .sum { font-size: 12px; padding-top: 1rem; border-top: 1px solid currentColor; }
+
+  /* Policies: the quote is the evidence, so it is the largest text in the row. */
+  .policy td { padding-top: 1rem; padding-bottom: 1rem; }
+  blockquote { margin: 0.5rem 0 0; font-size: 1rem; line-height: 1.5; max-width: 72ch; }
+  blockquote::before { content: "\201C"; } blockquote::after { content: "\201D"; }
+  ul.reasons { margin: 0.5rem 0 0; padding: 0 0 0 1.25rem; font-size: 12px; }
+
+  footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid currentColor; font-size: 12px; display: flex; gap: 2rem; flex-wrap: wrap; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 0 1rem 3rem; }
+    .head h1 { flex-basis: 100%; }
+    .field { height: 6rem; }
+    h2 { font-size: 22px; }
+    .plate { padding: 1.5rem 1rem 1rem; margin-left: -1rem; margin-right: -1rem; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, td { display: block; width: auto; }
+    tr { border-top: 1px solid currentColor; padding: 0.875rem 0; }
+    td { border-top: 0; padding: 0.25rem 0; }
+    .wait, .why, .score, .lvl { width: auto; }
+    details td { display: table-cell; }
+    details table, details tbody { display: table; } details tr { display: table-row; border: 0; padding: 0; }
+  }
+  @media print { .plate { border: 3px solid #000; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Whose turn is it?</h1>
-  <p>{{ login }} · generated {{ generated }}</p>
+<!--
+THESIS: A signal field, not an inbox. Every open PR is one bar; its position is how long it has waited. The only inverted plate on the page is the work that is yours. Refuses the grey-pill GitHub-clone list.
+OWN-WORLD: Pure black and pure white, nothing between. A pixel mono (Departure Mono) for titles and numbers, a plain mono for data, tabular figures, uppercase labels, 1px rules, thick vs hairline bars as the only encoding; light mode is the page inverted.
+STORY: In two seconds the reader sees how many PRs are theirs and which have waited longest, acts on the inverted plate, then glances at what to claim and why it scored.
+FIRST VIEWPORT: One ruled data line (login, time, counts); full-width wait field with the 72h rule; the inverted YOUR TURN plate starts above the fold with big wait numbers.
+FORM: Datamatics field (user-chosen challenger), seed 7a8e4364.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+-->
+<div class="wrap">
+
+<header class="head">
+  <h1>{{ login }}</h1>
+  <span>{{ generated }}</span>
+  <span><b>{{ your_count }}</b>yours</span>
+  <span><b>{{ their_count }}</b>theirs</span>
+  <span><b>{{ claim_count }}</b>to claim</span>
+  <span><b>{{ repo_count }}</b>repos read</span>
 </header>
 
 {% for warning in warnings %}
-<p class="note">{{ warning }}</p>
+<p class="note" role="status">{{ warning }}</p>
 {% endfor %}
 
+<div class="field-wrap">
+  <p class="cap">Whose turn is it</p>
+  <div class="field" role="img" aria-label="{{ field_summary }}">
+    {% for t in ticks %}{% if t.rule %}<span class="rule" style="left: {{ t.left }}%"></span>{% endif %}{% endfor %}
+    {% for b in field %}<span class="bar{% if b.mine %} mine{% endif %}{% if b.over %} over{% endif %}" style="left: {{ b.left }}%" title="{{ b.label }}"></span>{% endfor %}
+  </div>
+  <div class="axis" aria-hidden="true">{% for t in ticks %}<span style="left: {{ t.left }}%">{{ t.label }}</span>{% endfor %}</div>
+  <div class="legend" aria-hidden="true"><span><i class="t"></i>waiting on you</span><span><i class="h"></i>waiting on them</span><span>bar position = time waited, log scale</span></div>
+</div>
+
 {% for section in sections %}
-<section>
-  <h2>{{ section.title }} <span class="count">({{ section.rows.len() }})</span></h2>
+<section{% if section.plate %} class="plate"{% endif %}>
+  <h2>{{ section.title }} <span class="n">{{ section.rows.len() }}</span></h2>
   {% if let Some(banner) = section.banner %}
-  <p class="banner">{{ banner }}</p>
+  <p class="banner" role="status">{{ banner }}</p>
   {% endif %}
   {% if section.rows.is_empty() %}
   <p class="empty">{{ section.empty_text }}</p>
   {% else %}
-  <ul class="rows">
+  <table>
+    <thead><tr><th>Waited</th><th>Pull request</th><th>Why</th></tr></thead>
+    <tbody>
     {% for row in section.rows %}
-    <li>
-      <div class="ref">{{ row.repo_ref }}</div>
-      <div class="title">{% if let Some(url) = row.link %}<a href="{{ url }}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}</div>
-      <div class="meta">
-        {% if row.over_72h %}<span class="tag over">over 72h</span>{% endif %}
-        {% if let Some(change) = row.change %}<span class="tag">{{ change }}</span>{% endif %}
-        {% if let Some(ci) = row.ci_badge %}<span class="tag ci">{{ ci }}</span>{% endif %}
-        {{ row.reason }} · waiting {{ row.waiting }}
-        {% if let Some(note) = row.ci_wait_note %}<br>{{ note }}{% endif %}
-      </div>
-    </li>
+    <tr>
+      <td class="wait"><b>{% if row.approx %}~{% endif %}{{ row.wait_num }}</b><span class="u">{{ row.wait_unit }}</span><span class="sr"> waiting {{ row.waiting }}</span></td>
+      <td>
+        <div class="ref">{{ row.repo_ref }}</div>
+        <div class="title">{% if let Some(url) = row.link %}<a href="{{ url }}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}</div>
+      </td>
+      <td class="why">
+        {{ row.reason }}
+        <div>{% if row.over_72h %}<span class="flag solid"><span>over 72h</span></span>{% endif %}{% if let Some(change) = row.change %}<span class="flag">{{ change }}</span>{% endif %}{% if let Some(ci) = row.ci_badge %}<span class="flag">{{ ci }}</span>{% endif %}</div>
+        {% if let Some(note) = row.ci_wait_note %}<div class="sub">{{ note }}</div>{% endif %}
+      </td>
+    </tr>
     {% endfor %}
-  </ul>
+    </tbody>
+  </table>
   {% endif %}
 </section>
 {% endfor %}
 
 {% if let Some(claim) = claim %}
 <section>
-  <h2>Claim now <span class="count">({{ claim.rows.len() }})</span></h2>
+  <h2>Claim now <span class="n">{{ claim.rows.len() }}</span></h2>
+  <p class="key">Score bars, left to right:<i></i>task fit<i></i>maintainers active<i></i>review speed<i></i>outside PRs merged<i></i>freshness<i class="none"></i>unknown</p>
   {% if let Some(banner) = claim.banner %}
-  <p class="banner">{{ banner }}</p>
+  <p class="banner" role="status">{{ banner }}</p>
   {% endif %}
   {% if claim.rows.is_empty() %}
   <p class="empty">No free issues found right now.</p>
   {% else %}
-  <ul class="rows">
+  <table>
+    <thead><tr><th>Score</th><th>Issue</th><th>AI policy</th></tr></thead>
+    <tbody>
     {% for c in claim.rows %}
-    <li>
-      <div class="ref">{{ c.repo_ref }}</div>
-      <div class="title"><span class="score" title="score out of 100">{{ c.score }}</span><span class="lvl {{ c.level_class }}">{{ c.level_label }}</span>{% if let Some(url) = c.link %}<a href="{{ url }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</div>
-      <div class="meta">{{ c.meta }}{% if let Some(p) = c.partial_note %} · score {{ p }}{% endif %}</div>
-      <table class="terms">
-        {% for t in c.terms %}<tr><td>{{ t.name }}</td><td>{{ t.value }}</td><td>{{ t.detail }}</td></tr>{% endfor %}
-      </table>
-      {% for n in c.notes %}<div class="meta">{{ n }}</div>{% endfor %}
-    </li>
+    <tr>
+      <td class="score"><b>{{ c.score }}</b><span class="meter" aria-hidden="true">{% for t in c.terms %}<i class="{% if t.missing %}none{% endif %}" style="height: {% if t.missing %}100{% else %}{{ t.bar }}{% endif %}%"></i>{% endfor %}</span><span class="sr"> out of 100</span></td>
+      <td>
+        <div class="ref">{{ c.repo_ref }} · {{ c.meta }}</div>
+        <div class="title">{% if let Some(url) = c.link %}<a href="{{ url }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</div>
+        {% for n in c.notes %}<div class="sub">{{ n }}</div>{% endfor %}
+        <details>
+          <summary>Why {{ c.score }}{% if let Some(p) = c.partial_note %} · {{ p }}{% endif %}</summary>
+          <table>
+            {% for t in c.terms %}<tr><td>{{ t.name }}</td><td class="v">{{ t.value }}</td><td>{{ t.detail }}</td></tr>{% endfor %}
+          </table>
+        </details>
+      </td>
+      <td class="lvl"><span class="flag{% if c.level_class == "ban" %} solid{% endif %}"><span>{{ c.level_label }}</span></span></td>
+    </tr>
     {% endfor %}
-  </ul>
+    </tbody>
+  </table>
   {% endif %}
-  <p class="meta">{{ claim.summary }}</p>
+  <p class="sum">{{ claim.summary }}</p>
 </section>
 {% endif %}
 
 <section>
-  <h2>Repo policies <span class="count">({{ policy.rows.len() }})</span></h2>
+  <h2>Repo policies <span class="n">{{ policy.rows.len() }}</span></h2>
   {% if let Some(banner) = policy.banner %}
-  <p class="banner">{{ banner }}</p>
+  <p class="banner" role="status">{{ banner }}</p>
   {% endif %}
   {% if policy.rows.is_empty() %}
   <p class="empty">No repos to check yet. Open a PR, or list repos under [watch] in config.toml.</p>
   {% else %}
-  <ul class="rows">
+  <table class="policy">
+    <thead><tr><th>Level</th><th>Repo and evidence</th></tr></thead>
+    <tbody>
     {% for p in policy.rows %}
-    <li>
-      <div class="title"><span class="lvl {{ p.level_class }}">{{ p.level_label }}</span>{% if let Some(url) = p.repo_link %}<a href="{{ url }}">{{ p.repo }}</a>{% else %}{{ p.repo }}{% endif %}</div>
-      {% if let Some(quote) = p.quote %}<blockquote>{{ quote }}</blockquote>{% endif %}
-      {% if !p.rules.is_empty() %}<ul class="reasons">{% for r in p.rules %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
-      <div class="meta">
-        {% if let Some(name) = p.source_name %}source: {% if let Some(url) = p.source_link %}<a href="{{ url }}">{{ name }}</a>{% else %}{{ name }}{% endif %}{% endif %}
-        {% if let Some(note) = p.note %}{{ note }}{% endif %}
-      </div>
-    </li>
+    <tr>
+      <td class="lvl"><span class="flag{% if p.level_class == "ban" %} solid{% endif %}"><span>{{ p.level_label }}</span></span></td>
+      <td>
+        <div class="title">{% if let Some(url) = p.repo_link %}<a href="{{ url }}">{{ p.repo }}</a>{% else %}{{ p.repo }}{% endif %}</div>
+        {% if let Some(quote) = p.quote %}<blockquote>{{ quote }}</blockquote>{% endif %}
+        {% if !p.rules.is_empty() %}<ul class="reasons">{% for r in p.rules %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+        <div class="sub">
+          {% if let Some(name) = p.source_name %}source: {% if let Some(url) = p.source_link %}<a href="{{ url }}">{{ name }}</a>{% else %}{{ name }}{% endif %}{% endif %}
+          {% if let Some(note) = p.note %}{{ note }}{% endif %}
+        </div>
+      </td>
+    </tr>
     {% endfor %}
-  </ul>
+    </tbody>
+  </table>
   {% endif %}
 </section>
 
 {% if !unknown.is_empty() %}
 <section>
-  <h2>Could not tell <span class="count">({{ unknown.len() }})</span></h2>
-  <p class="meta">Data was missing for these, so they are not guessed into either list. Check them yourself.</p>
-  <ul class="rows">
+  <h2>Could not tell <span class="n">{{ unknown.len() }}</span></h2>
+  <p class="sub">Data was missing for these, so they are not guessed into either list. Check them yourself.</p>
+  <table>
+    <thead><tr><th>Pull request</th><th>What was missing</th></tr></thead>
+    <tbody>
     {% for row in unknown %}
-    <li>
-      <div class="ref">{{ row.repo_ref }}</div>
-      <div class="title">{% if let Some(url) = row.link %}<a href="{{ url }}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}</div>
-      <div class="meta">{{ row.reason }}</div>
-    </li>
+    <tr>
+      <td>
+        <div class="ref">{{ row.repo_ref }}</div>
+        <div class="title">{% if let Some(url) = row.link %}<a href="{{ url }}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}</div>
+      </td>
+      <td class="why">{{ row.reason }}</td>
+    </tr>
     {% endfor %}
-  </ul>
+    </tbody>
+  </table>
 </section>
 {% endif %}
 
 <footer>
-  {% if let Some(line) = stack_line %}<p>{{ line }}</p>{% endif %}
-  <p>{{ cost }} GraphQL points used. Read-only: contrib-baton never posts or changes anything on GitHub.</p>
+  {% if let Some(line) = stack_line %}<span>{{ line }}</span>{% endif %}
+  <span>{{ cost }} GraphQL points used.</span>
+  <span>Read-only: contrib-baton never posts or changes anything on GitHub.</span>
 </footer>
+</div>
 </body>
 </html>

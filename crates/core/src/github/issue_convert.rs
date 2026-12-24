@@ -107,6 +107,10 @@ pub fn convert(
             title: issue.title,
             url: issue.url,
             created_at,
+            opened_by_bot: issue.author.as_ref().is_some_and(|a| {
+                matches!(a.on, q::SearchIssuesSearchNodesOnIssueAuthorOn::Bot)
+                    || a.login.ends_with("[bot]")
+            }),
             author: issue.author.map(|a| a.login),
             opened_by_maintainer: is_maintainer(&issue.author_association),
             assignees: issue.assignees.total_count as u32,
@@ -124,6 +128,7 @@ pub fn convert(
             language: issue.repository.primary_language.map(|l| l.name),
             repo_pushed_at: issue.repository.pushed_at.as_deref().and_then(time),
             repo_stars: u32::try_from(issue.repository.stargazer_count).unwrap_or(0),
+            repo_license: issue.repository.license_info.and_then(|l| l.spdx_id),
             source: source.clone(),
         });
     }

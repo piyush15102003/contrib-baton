@@ -76,7 +76,7 @@ Commands:
 | `policy` | Classifies a repo's contribution files as `Ban`, `Restrict(rules)`, `Disclose(text)`, `Permit` or `Unknown`. The output quotes the matching line and gives the file URL. Driven by `rules.toml`. Results are cached per repo and keyed by file blob OID, so an unchanged file is never re-classified. The cache is refreshed after at most 7 days. | R5 |
 | `stack` | Language and area weights from the user's merged PRs (weight 3) and owned non-fork repos (weight 1). Overridden by `[stack]` in config. | R6 |
 | `issues` | Collects candidates from (a) repos the user has merged PRs in and (b) language search for `good first issue` / `help wanted`. Excludes issues that have an assignee, a linked open PR (cross-reference or connected events), or a claim comment less than 30 days old. Claim phrases live in `rules.toml`. | R3 |
-| `score` | `score = w1·freshness + w2·maintainer_activity + w3·review_speed + w4·outside_merge_rate`. Each term is normalised to 0–1, the weights come from config, and every term is stored next to the total for display. | R4 |
+| `score` | `score = w1·task_fit + w2·maintainer_activity + w3·review_speed + w4·outside_merge_rate + w5·freshness` (v0.3.1; terms and research sources in `docs/lld/issue-finder.md` §10). Each term is normalised to 0–1, the weights come from config, and every term is stored next to the total for display. | R4 |
 
 **`rules.toml`.** A data file, so people can fix policy and claim detection without knowing Rust.
 - **Contents:** `[[policy]]` entries (phrase regex, level, priority) and `[[claim]]` phrases.

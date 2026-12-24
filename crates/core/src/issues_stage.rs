@@ -249,6 +249,13 @@ pub async fn find(
                     *out.excluded.entry("small repo").or_default() += 1;
                     continue;
                 }
+                // goodfirstissue.dev only lists repos with "a valid open source license"
+                // (LLD issue-finder §10). Without one you may not even be allowed to reuse
+                // your own patch. Merged-PR repos are exempt: you already contribute there.
+                if issue.repo_license.is_none() {
+                    *out.excluded.entry("no licence").or_default() += 1;
+                    continue;
+                }
                 (language.clone(), MAX_PER_LANGUAGE)
             }
         };

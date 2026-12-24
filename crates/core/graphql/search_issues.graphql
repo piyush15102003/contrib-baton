@@ -15,7 +15,7 @@ query SearchIssues($q: String!, $first: Int!) {
         locked
         authorAssociation
         author { __typename login }
-        repository { nameWithOwner pushedAt isArchived stargazerCount primaryLanguage { name } }
+        repository { nameWithOwner pushedAt isArchived stargazerCount primaryLanguage { name } licenseInfo { spdxId } }
         assignees(first: 1) { totalCount }
         labels(first: 10) { nodes { name } }
         comments(last: 20) {

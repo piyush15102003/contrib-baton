@@ -20,9 +20,14 @@ use contrib_baton_core::report_model::{
     Change, ClaimNow, PrRow, ReportModel, SectionKind, SectionStatus, format_waiting,
 };
 
+/// Departure Mono (Helena Zhang, SIL OFL 1.1, see `assets/DepartureMono-OFL.txt`), embedded
+/// as base64 so the report still fetches nothing (S-57). Only display text uses it.
+const DISPLAY_FONT_B64: &str = include_str!("../assets/departure-mono.woff2.b64");
+
 #[derive(Template)]
 #[template(path = "report.html")]
 struct ReportPage {
+    font_b64: &'static str,
     login: String,
     generated: String,
     warnings: Vec<String>,
@@ -33,6 +38,52 @@ struct ReportPage {
     stack_line: Option<String>,
     unknown: Vec<RowView>,
     cost: u32,
+    /// The wait field: one bar per open PR on a log time axis (your turn and theirs).
+    field: Vec<FieldBar>,
+    ticks: Vec<AxisTick>,
+    /// Screen-reader text for the wait field.
+    field_summary: String,
+    your_count: usize,
+    their_count: usize,
+    claim_count: usize,
+    repo_count: usize,
+}
+
+/// One PR in the wait field. `left` is a CSS percentage we format ourselves from a number,
+/// never text from GitHub.
+struct FieldBar {
+    left: String,
+    mine: bool,
+    over: bool,
+    /// Tooltip: "acme/widgets#12 · 84 d · your turn".
+    label: String,
+}
+
+struct AxisTick {
+    left: String,
+    label: &'static str,
+    /// The 72-hour line gets a full-height rule.
+    rule: bool,
+}
+
+/// Right edge of the wait field: waits longer than this sit at the edge.
+const FIELD_MAX_HOURS: f64 = 24.0 * 120.0;
+
+/// Log position of a wait on the field, 0..=100.
+fn field_pos(hours: f64) -> f64 {
+    ((1.0 + hours.max(0.0)).ln() / (1.0 + FIELD_MAX_HOURS).ln()).min(1.0) * 100.0
+}
+
+/// Big tabular wait: ("84", "d"), ("21", "h"), ("<1", "h").
+fn wait_parts(hours: f64) -> (String, &'static str) {
+    let h = hours.max(0.0);
+    if h < 1.0 {
+        ("<1".to_string(), "h")
+    } else if h < 48.0 {
+        (format!("{}", h.floor() as u64), "h")
+    } else {
+        (format!("{}", (h / 24.0).floor() as u64), "d")
+    }
 }
 
 struct ClaimSectionView {
@@ -50,7 +101,7 @@ struct ClaimView {
     level_class: &'static str,
     /// `72` for a total of 0.72.
     score: String,
-    /// "from 3 of 4 inputs", only when a term had no data.
+    /// "from 3 of 5 inputs", only when a term had no data.
     partial_note: Option<String>,
     terms: Vec<TermView>,
     meta: String,
@@ -59,6 +110,9 @@ struct ClaimView {
 
 struct TermView {
     name: &'static str,
+    /// Bar height, 0..=100 (integer percent). 0 when there is no data.
+    bar: u32,
+    missing: bool,
     /// `0.92`, or `no data`.
     value: String,
     detail: String,
@@ -85,6 +139,8 @@ struct PolicyView {
 
 struct SectionView {
     title: &'static str,
+    /// The inverted plate: only the section that is the user's own work.
+    plate: bool,
     banner: Option<String>,
     empty_text: &'static str,
     rows: Vec<RowView>,
@@ -98,6 +154,10 @@ struct RowView {
     title: String,
     reason: String,
     waiting: String,
+    /// Big tabular wait number and unit ("84" + "d"); `approx` = the start time is a guess.
+    wait_num: String,
+    wait_unit: &'static str,
+    approx: bool,
     change: Option<&'static str>,
     over_72h: bool,
     ci_badge: Option<String>,
@@ -123,6 +183,7 @@ pub fn render(model: &ReportModel, offset: FixedOffset) -> Result<String, askama
             };
             SectionView {
                 title: section.kind.title(),
+                plate: section.kind == SectionKind::YourTurn,
                 banner: banner(&section.status, "PRs", offset),
                 empty_text,
                 rows: rows
@@ -133,7 +194,60 @@ pub fn render(model: &ReportModel, offset: FixedOffset) -> Result<String, askama
         })
         .collect();
 
+    let mut field: Vec<FieldBar> = Vec::new();
+    for (rows, mine) in [(&model.your_turn, true), (&model.their_turn, false)] {
+        for r in rows.iter() {
+            let (n, u) = wait_parts(r.waiting_hours);
+            field.push(FieldBar {
+                left: format!("{:.2}", field_pos(r.waiting_hours)),
+                mine,
+                over: r.over_72h,
+                label: format!(
+                    "{}#{} · {n} {u} · {}",
+                    r.key.repo,
+                    r.key.number,
+                    if mine { "your turn" } else { "their turn" }
+                ),
+            });
+        }
+    }
+    let ticks = [
+        (1.0, "1h", false),
+        (24.0, "1d", false),
+        (72.0, "72h", true),
+        (24.0 * 7.0, "1w", false),
+        (24.0 * 30.0, "30d", false),
+        (FIELD_MAX_HOURS, "120d+", false),
+    ]
+    .into_iter()
+    .map(|(h, label, rule)| AxisTick {
+        left: format!("{:.2}", field_pos(h)),
+        label,
+        rule,
+    })
+    .collect();
+    let longest = model
+        .your_turn
+        .iter()
+        .chain(model.their_turn.iter())
+        .map(|r| r.waiting_hours)
+        .fold(0.0_f64, f64::max);
+    let (ln, lu) = wait_parts(longest);
+    let field_summary = format!(
+        "{} PRs waiting on you and {} waiting on others; the longest has waited {ln} {lu}.",
+        model.your_turn.len(),
+        model.their_turn.len()
+    );
+
     ReportPage {
+        font_b64: DISPLAY_FONT_B64.trim(),
+        field,
+        ticks,
+        field_summary,
+        your_count: model.your_turn.len(),
+        their_count: model.their_turn.len(),
+        claim_count: model.claim_now.as_ref().map(|c| c.rows.len()).unwrap_or(0),
+        repo_count: model.policies.len(),
         login: model.login.clone(),
         generated: local(model.generated_at)
             .format("%Y-%m-%d %H:%M UTC%:z")
@@ -198,7 +312,12 @@ fn row_view(row: &PrRow, generated_at: DateTime<Utc>) -> RowView {
             format!("{approx}{}", format_waiting(row.waiting_hours))
         }
     };
+    let (wait_num, wait_unit) = wait_parts(row.waiting_hours);
+    let approx = !matches!(row.turn, Turn::Unknown { .. }) && !row.turn.since_exact();
     RowView {
+        wait_num,
+        wait_unit,
+        approx,
         repo_ref: format!("{}#{}", row.key.repo, row.key.number),
         link: row.url.starts_with("https://").then(|| row.url.clone()),
         title: row.title.clone(),
@@ -212,7 +331,7 @@ fn row_view(row: &PrRow, generated_at: DateTime<Utc>) -> RowView {
         over_72h: row.over_72h,
         ci_badge: row.ci_limbo_since.map(|since| {
             let hours = ((generated_at - since).num_seconds() as f64 / 3600.0).max(0.0);
-            format!("CI waiting for approval, {}", format_waiting(hours))
+            format!("CI blocked {}", format_waiting(hours))
         }),
         // Worded as *observed* waits: only waits longer than the gap between runs are ever
         // seen, so "usually" would overstate (review finding F4).
@@ -292,6 +411,8 @@ fn claim_view(r: &Recommendation) -> ClaimView {
         .into_iter()
         .map(|(name, t)| TermView {
             name,
+            bar: t.value.map(|v| (v * 100.0).round() as u32).unwrap_or(0),
+            missing: t.value.is_none(),
             value: t
                 .value
                 .map(|v| format!("{v:.2}"))
@@ -342,7 +463,13 @@ fn claim_view(r: &Recommendation) -> ClaimView {
         level_label,
         level_class,
         score: format!("{:.0}", s.total * 100.0),
-        partial_note: (s.used < 4).then(|| format!("from {} of 4 inputs", s.used)),
+        partial_note: (s.used < contrib_baton_core::score::TERMS).then(|| {
+            let missing = contrib_baton_core::score::TERMS - s.used;
+            format!(
+                "{missing} of {} signals unknown, counted as zero",
+                contrib_baton_core::score::TERMS
+            )
+        }),
         terms,
         meta: meta.join(" · "),
         notes,
@@ -599,11 +726,12 @@ mod tests {
         );
         let html = render(&m, utc()).unwrap();
 
-        for forbidden in [
-            "<script", "<link", "<img", "<iframe", "src=", "@import", "url(",
-        ] {
+        for forbidden in ["<script", "<link", "<img", "<iframe", "src=", "@import"] {
             assert!(!html.contains(forbidden), "found `{forbidden}`");
         }
+        // The one `url(` is the embedded display font, inline as data: nothing to fetch.
+        assert_eq!(html.matches("url(").count(), 1);
+        assert!(html.contains("url(data:font/woff2;base64,"));
         // The only hrefs are the PR links.
         for href in html.split("href=\"").skip(1) {
             let target = href.split('"').next().unwrap();
@@ -865,6 +993,7 @@ mod tests {
             created_at: t(10, 12) - chrono::Duration::hours(age_hours),
             author: Some("reporter".into()),
             opened_by_maintainer: false,
+            opened_by_bot: false,
             assignees: 0,
             labels: vec!["good first issue".into()],
             locked: false,
@@ -873,6 +1002,7 @@ mod tests {
             language: Some("Rust".into()),
             repo_pushed_at: Some(t(9, 12)),
             repo_stars: 100,
+            repo_license: Some("MIT".into()),
             source: Source::MergedRepo,
         }
     }
@@ -990,6 +1120,9 @@ mod tests {
         assert!(!html.contains("javascript:"), "{html}");
         assert!(html.contains("NOT CHECKED"));
         assert!(html.contains("no data"));
-        assert!(html.contains("from 2 of 4 inputs"));
+        assert!(
+            html.contains("2 of 5 signals unknown, counted as zero"),
+            "{html}"
+        );
     }
 }

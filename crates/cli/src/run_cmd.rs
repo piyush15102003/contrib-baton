@@ -100,6 +100,7 @@ fn issue_config(config: &crate::config::Config) -> Result<IssueConfig, String> {
     let d = IssueConfig::default();
     let s = &config.score;
     let weights = Weights {
+        task_fit: s.task_fit.unwrap_or(d.weights.task_fit),
         freshness: s.freshness.unwrap_or(d.weights.freshness),
         maintainer_activity: s
             .maintainer_activity

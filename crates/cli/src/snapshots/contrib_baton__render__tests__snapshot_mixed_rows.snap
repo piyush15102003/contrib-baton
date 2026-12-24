@@ -3,87 +3,121 @@ source: crates/cli/src/render.rs
 expression: body(&html)
 ---
 
-<header>
-  <h1>Whose turn is it?</h1>
-  <p>octocat · generated 2026-12-10 12:00 UTC</p>
+<!--
+THESIS: A signal field, not an inbox. Every open PR is one bar; its position is how long it has waited. The only inverted plate on the page is the work that is yours. Refuses the grey-pill GitHub-clone list.
+OWN-WORLD: Pure black and pure white, nothing between. A pixel mono (Departure Mono) for titles and numbers, a plain mono for data, tabular figures, uppercase labels, 1px rules, thick vs hairline bars as the only encoding; light mode is the page inverted.
+STORY: In two seconds the reader sees how many PRs are theirs and which have waited longest, acts on the inverted plate, then glances at what to claim and why it scored.
+FIRST VIEWPORT: One ruled data line (login, time, counts); full-width wait field with the 72h rule; the inverted YOUR TURN plate starts above the fold with big wait numbers.
+FORM: Datamatics field (user-chosen challenger), seed 7a8e4364.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+-->
+<div class="wrap">
+
+<header class="head">
+  <h1>octocat</h1>
+  <span>2026-12-10 12:00 UTC</span>
+  <span><b>2</b>yours</span>
+  <span><b>2</b>theirs</span>
+  <span><b>0</b>to claim</span>
+  <span><b>0</b>repos read</span>
 </header>
 
 
 
+<div class="field-wrap">
+  <p class="cap">Whose turn is it</p>
+  <div class="field" role="img" aria-label="2 PRs waiting on you and 2 waiting on others; the longest has waited 5 d.">
+    <span class="rule" style="left: 53.86%"></span>
+    <span class="bar mine over" style="left: 60.20%" title="acme/widgets#1 · 5 d · your turn"></span><span class="bar mine" style="left: 43.11%" title="acme/widgets#2 · 30 h · your turn"></span><span class="bar" style="left: 54.53%" title="acme/widgets#3 · 3 d · their turn"></span><span class="bar" style="left: 5.09%" title="acme/widgets#4 · &#60;1 h · their turn"></span>
+  </div>
+  <div class="axis" aria-hidden="true"><span style="left: 8.70%">1h</span><span style="left: 40.41%">1d</span><span style="left: 53.86%">72h</span><span style="left: 64.40%">1w</span><span style="left: 82.61%">30d</span><span style="left: 100.00%">120d+</span></div>
+  <div class="legend" aria-hidden="true"><span><i class="t"></i>waiting on you</span><span><i class="h"></i>waiting on them</span><span>bar position = time waited, log scale</span></div>
+</div>
 
-<section>
-  <h2>Your turn <span class="count">(2)</span></h2>
-  
-  
-  <ul class="rows">
-    
-    <li>
-      <div class="ref">acme/widgets#1</div>
-      <div class="title"><a href="https://github.com/acme/widgets/pull/1">Add retry to the sync client</a></div>
-      <div class="meta">
-        <span class="tag over">over 72h</span>
-        <span class="tag">changed</span>
-        
-        changes requested by alice · waiting 5d
-        
-      </div>
-    </li>
-    
-    <li>
-      <div class="ref">acme/widgets#2</div>
-      <div class="title"><a href="https://github.com/acme/widgets/pull/2">Bump serde</a></div>
-      <div class="meta">
-        
-        
-        
-        merge conflict · waiting ~1d 6h
-        
-      </div>
-    </li>
-    
-  </ul>
-  
-</section>
 
-<section>
-  <h2>Their turn <span class="count">(2)</span></h2>
+<section class="plate">
+  <h2>Your turn <span class="n">2</span></h2>
   
   
-  <ul class="rows">
+  <table>
+    <thead><tr><th>Waited</th><th>Pull request</th><th>Why</th></tr></thead>
+    <tbody>
     
-    <li>
-      <div class="ref">acme/widgets#3</div>
-      <div class="title"><a href="https://github.com/acme/widgets/pull/3">Fix flaky test</a></div>
-      <div class="meta">
+    <tr>
+      <td class="wait"><b>5</b><span class="u">d</span><span class="sr"> waiting 5d</span></td>
+      <td>
+        <div class="ref">acme/widgets#1</div>
+        <div class="title"><a href="https://github.com/acme/widgets/pull/1">Add retry to the sync client</a></div>
+      </td>
+      <td class="why">
+        changes requested by alice
+        <div><span class="flag solid"><span>over 72h</span></span><span class="flag">changed</span></div>
         
-        <span class="tag">new</span>
-        <span class="tag ci">CI waiting for approval, 3d 4h</span>
-        CI waiting for a maintainer to approve · waiting 3d 4h
-        <br>observed approval waits here: median 18h (n=6; waits shorter than your run interval aren&#39;t seen)
-      </div>
-    </li>
+      </td>
+    </tr>
     
-    <li>
-      <div class="ref">acme/widgets#4</div>
-      <div class="title"><a href="https://github.com/acme/widgets/pull/4">Docs typo</a></div>
-      <div class="meta">
+    <tr>
+      <td class="wait"><b>~30</b><span class="u">h</span><span class="sr"> waiting ~1d 6h</span></td>
+      <td>
+        <div class="ref">acme/widgets#2</div>
+        <div class="title"><a href="https://github.com/acme/widgets/pull/2">Bump serde</a></div>
+      </td>
+      <td class="why">
+        merge conflict
+        <div></div>
         
-        
-        
-        waiting for review · waiting &#60;1h
-        
-      </div>
-    </li>
+      </td>
+    </tr>
     
-  </ul>
+    </tbody>
+  </table>
   
 </section>
 
+<section>
+  <h2>Their turn <span class="n">2</span></h2>
+  
+  
+  <table>
+    <thead><tr><th>Waited</th><th>Pull request</th><th>Why</th></tr></thead>
+    <tbody>
+    
+    <tr>
+      <td class="wait"><b>3</b><span class="u">d</span><span class="sr"> waiting 3d 4h</span></td>
+      <td>
+        <div class="ref">acme/widgets#3</div>
+        <div class="title"><a href="https://github.com/acme/widgets/pull/3">Fix flaky test</a></div>
+      </td>
+      <td class="why">
+        CI waiting for a maintainer to approve
+        <div><span class="flag">new</span><span class="flag">CI blocked 3d 4h</span></div>
+        <div class="sub">observed approval waits here: median 18h (n=6; waits shorter than your run interval aren&#39;t seen)</div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td class="wait"><b>&#60;1</b><span class="u">h</span><span class="sr"> waiting &#60;1h</span></td>
+      <td>
+        <div class="ref">acme/widgets#4</div>
+        <div class="title"><a href="https://github.com/acme/widgets/pull/4">Docs typo</a></div>
+      </td>
+      <td class="why">
+        waiting for review
+        <div></div>
+        
+      </td>
+    </tr>
+    
+    </tbody>
+  </table>
+  
+</section>
+
 
 
 
 <section>
-  <h2>Repo policies <span class="count">(0)</span></h2>
+  <h2>Repo policies <span class="n">0</span></h2>
   
   
   <p class="empty">No repos to check yet. Open a PR, or list repos under [watch] in config.toml.</p>
@@ -94,7 +128,9 @@ expression: body(&html)
 
 <footer>
   
-  <p>29 GraphQL points used. Read-only: contrib-baton never posts or changes anything on GitHub.</p>
+  <span>29 GraphQL points used.</span>
+  <span>Read-only: contrib-baton never posts or changes anything on GitHub.</span>
 </footer>
+</div>
 </body>
 </html>

@@ -27,7 +27,7 @@ impl Source {
     pub fn describe(&self) -> String {
         match self {
             Source::MergedRepo => "you have merged PRs here".to_string(),
-            Source::LabelSearch { language } => format!("{language} good-first/help-wanted"),
+            Source::LabelSearch { language } => format!("new {language} starter issue"),
         }
     }
 }
@@ -52,6 +52,8 @@ pub struct IssueSnapshot {
     pub created_at: DateTime<Utc>,
     pub author: Option<String>,
     pub opened_by_maintainer: bool,
+    /// Opened by a bot account (GraphQL `Bot`, or a login ending in `[bot]`).
+    pub opened_by_bot: bool,
     pub assignees: u32,
     pub labels: Vec<String>,
     pub locked: bool,
@@ -63,6 +65,9 @@ pub struct IssueSnapshot {
     /// Last push to the repo (any branch).
     pub repo_pushed_at: Option<DateTime<Utc>>,
     pub repo_stars: u32,
+    /// SPDX id of the repo's licence ("NOASSERTION" = a licence file GitHub can't classify);
+    /// `None` = no licence file.
+    pub repo_license: Option<String>,
     pub source: Source,
 }
 
@@ -71,9 +76,20 @@ pub struct IssueSnapshot {
 pub enum Exclusion {
     Assigned,
     LinkedOpenPr(u32),
-    Claimed { by: String, days_ago: i64 },
+    Claimed {
+        by: String,
+        days_ago: i64,
+    },
     ClaimedByYou,
     Locked,
+    /// Opened by a bot. Yang et al. (2026): of 515 bot-created good first issues in one
+    /// project, 65.8% were closed as not planned and 98.8% never got a linked PR (vs 24.4%
+    /// and 74.8% for other issues in the same repos). LLD issue-finder §10.
+    OpenedByBot,
+    /// A label says the task is meant for an AI agent ("agent", "copilot", "autofixer"...).
+    /// Yang et al. (2026) list agent-targeted tasks and tasks pre-assigned to @copilot among
+    /// the ways coding agents crowd humans out of good first issues. LLD issue-finder §10.
+    ForAgents(String),
 }
 
 impl Exclusion {
@@ -85,8 +101,43 @@ impl Exclusion {
             Exclusion::Claimed { .. } => "claimed",
             Exclusion::ClaimedByYou => "claimed by you",
             Exclusion::Locked => "locked",
+            Exclusion::OpenedByBot => "opened by a bot",
+            Exclusion::ForAgents(_) => "meant for AI agents",
         }
     }
+}
+
+/// Whole words in a label that mark a task as aimed at AI agents. Deliberately not "ai" or
+/// "llm" alone: "area: ai" is a feature area, not an invitation to an agent.
+const AGENT_WORDS: &[&str] = &[
+    "agent",
+    "agents",
+    "agentic",
+    "copilot",
+    "codex",
+    "claude",
+    "devin",
+    "autofixer",
+    "autofix",
+    "ai generated",
+    "ai task",
+    "llm task",
+    "for ai",
+    "vibe",
+];
+
+/// `true` for labels like "level: agent-100", "agent/architect", "autofixer: follow-up".
+pub fn is_agent_label(label: &str) -> bool {
+    let norm = label
+        .to_ascii_lowercase()
+        .replace(|c: char| !c.is_ascii_alphanumeric(), " ");
+    let padded = format!(
+        " {} ",
+        norm.split_whitespace().collect::<Vec<_>>().join(" ")
+    );
+    AGENT_WORDS
+        .iter()
+        .any(|w| padded.contains(&format!(" {w} ")))
 }
 
 /// A claim older than [`CLAIM_WINDOW`]: not an exclusion, but worth showing.
@@ -130,6 +181,12 @@ pub fn exclusion(
     }
     if issue.locked {
         return Some(Exclusion::Locked);
+    }
+    if issue.opened_by_bot {
+        return Some(Exclusion::OpenedByBot);
+    }
+    if let Some(label) = issue.labels.iter().find(|l| is_agent_label(l)) {
+        return Some(Exclusion::ForAgents(label.clone()));
     }
     if let Some((who, at)) = latest_claim(issue, claims) {
         if who.eq_ignore_ascii_case(me) {
@@ -193,6 +250,7 @@ mod tests {
             created_at: t(20),
             author: Some("reporter".into()),
             opened_by_maintainer: false,
+            opened_by_bot: false,
             assignees: 0,
             labels: vec!["good first issue".into()],
             locked: false,
@@ -201,6 +259,7 @@ mod tests {
             language: Some("Rust".into()),
             repo_pushed_at: Some(t(23)),
             repo_stars: 100,
+            repo_license: Some("MIT".into()),
             source: Source::MergedRepo,
         }
     }
@@ -243,6 +302,43 @@ mod tests {
         let mut i = issue();
         i.locked = true;
         assert_eq!(check(&i), Some(Exclusion::Locked));
+    }
+
+    #[test]
+    fn an_issue_opened_by_a_bot_is_excluded() {
+        // turso-github-handyman[bot] and hivecommons-hive[bot] issues topped the v0.3.0 list.
+        let mut i = issue();
+        i.opened_by_bot = true;
+        assert_eq!(check(&i), Some(Exclusion::OpenedByBot));
+        assert_eq!(Exclusion::OpenedByBot.kind(), "opened by a bot");
+    }
+
+    #[test]
+    fn issues_labelled_for_ai_agents_are_excluded() {
+        // Real labels from the v0.3.0 and v0.3.1 live runs.
+        for label in [
+            "level: agent-100",
+            "agent/architect",
+            "autofixer: follow-up",
+            "Copilot",
+        ] {
+            assert!(is_agent_label(label), "{label}");
+        }
+        for label in [
+            "area: ai",
+            "LLM",
+            "management",
+            "reagent",
+            "good first issue",
+        ] {
+            assert!(!is_agent_label(label), "{label}");
+        }
+        let mut i = issue();
+        i.labels.push("level: agent-100".into());
+        assert_eq!(
+            check(&i),
+            Some(Exclusion::ForAgents("level: agent-100".into()))
+        );
     }
 
     #[test]

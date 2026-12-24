@@ -7,3 +7,4 @@ docs/diagrams/*.visual-check.*
 /report.html.tmp
 # insta writes these when a snapshot test fails; review and accept or delete them.
 *.snap.new
+.impeccable/

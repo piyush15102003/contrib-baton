@@ -1,11 +1,27 @@
 //! Winnability score (PRD R4): how likely is a PR for this issue to be reviewed and merged soon?
 //!
-//! `total = Σ wᵢ·termᵢ / Σ wᵢ` over the terms that have data. Every term is 0..1 and is kept
-//! next to the total with a one-line explanation, so the report never shows a bare number
-//! ("transparent scoring", PROBLEMS.md). The exact formulas are in LLD issue-finder §5.
+//! `total = Σ wᵢ·termᵢ / Σ wᵢ` over **all five** terms. Every term is 0..1 and is kept next to
+//! the total with a one-line explanation, so the report never shows a bare number
+//! ("transparent scoring", PROBLEMS.md). The formulas and their sources are in LLD
+//! issue-finder §5 and §10 (v0.3.1).
 //!
-//! A term with no data is `None`, shown as "no data", and left out of the total. Filling the
-//! gap with 0.5 would rank a repo we know nothing about above one we know is slow.
+//! What the evidence changed in v0.3.1 (sources in LLD issue-finder §10):
+//! * **task fit** is new and carries the most weight. GitHub's own recommender ranks issues
+//!   "primarily based on their confidence score" from the label (good-first-issue synonyms
+//!   above documentation), "along with a penalty on issue age". Turzo et al. (TSE 2025,
+//!   1,155 GitHub projects) found good-first-issue tasks had 5.57x the odds of a first patch
+//!   being accepted in active projects, bug fixes helped in 7 of 8 datasets, and new features
+//!   *lowered* the odds on GitHub.
+//! * **freshness** is now a mild age penalty (half-life 7 days, weight 0.10) instead of the
+//!   main term. In v0.3.0 it dominated: every candidate was hours old, so scores bunched at
+//!   97–100 and the order was just "newest first".
+//! * **a missing term counts as 0**, not as "left out". GitHub's recommender "aim[s] for
+//!   extremely high precision at the cost of recall": better to miss a good issue than to
+//!   show a doubtful one. In v0.3.0 a row with 2 of 4 inputs outranked rows with all 4.
+//! * **maintainer activity** separates "someone from the project engaged on this issue" from
+//!   "the repo had a push". Tan et al. (2023, 48,402 good first issues) found expert
+//!   involvement raised newcomers' success by 71%; a push to the repo shows nothing about
+//!   whether anyone will answer on this issue, so it is capped at half credit.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -13,41 +29,53 @@ use serde::{Deserialize, Serialize};
 use crate::issues::{IssueSnapshot, maintainer_last_touch};
 
 /// Half-lives (LLD issue-finder §5). `0.5^(x / h)` is 1 at x = 0 and 0.5 at x = h.
-const FRESHNESS_HALF_LIFE_HOURS: f64 = 48.0;
+const FRESHNESS_HALF_LIFE_HOURS: f64 = 7.0 * 24.0;
 const ACTIVITY_HALF_LIFE_DAYS: f64 = 14.0;
 const REVIEW_HALF_LIFE_DAYS: f64 = 7.0;
+/// A repo push without anyone from the project on the issue earns at most this much.
+const PUSH_ONLY_CAP: f64 = 0.5;
 /// Fewer samples than this and a repo-level term says "no data".
 pub const MIN_SAMPLES: usize = 3;
+/// Number of score terms (shown as "from 3 of 5 inputs").
+pub const TERMS: u8 = 5;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Weights {
-    pub freshness: f64,
+    pub task_fit: f64,
     pub maintainer_activity: f64,
     pub review_speed: f64,
     pub outside_merge_rate: f64,
+    pub freshness: f64,
 }
 
 impl Default for Weights {
-    /// Freshness first: losing claims to faster people is the main problem (PROBLEMS.md).
+    /// Task fit first (label confidence is GitHub's primary ranking signal), then whether
+    /// anyone will respond and merge, with age as a small penalty. Sources: module docs.
     fn default() -> Self {
         Weights {
-            freshness: 0.35,
+            task_fit: 0.30,
             maintainer_activity: 0.25,
             review_speed: 0.20,
-            outside_merge_rate: 0.20,
+            outside_merge_rate: 0.15,
+            freshness: 0.10,
         }
     }
 }
 
 impl Weights {
-    /// Each weight >= 0 and finite, and at least one > 0.
-    pub fn validate(&self) -> Result<(), String> {
-        let all = [
-            ("freshness", self.freshness),
+    fn all(&self) -> [(&'static str, f64); 5] {
+        [
+            ("task_fit", self.task_fit),
             ("maintainer_activity", self.maintainer_activity),
             ("review_speed", self.review_speed),
             ("outside_merge_rate", self.outside_merge_rate),
-        ];
+            ("freshness", self.freshness),
+        ]
+    }
+
+    /// Each weight >= 0 and finite, and at least one > 0.
+    pub fn validate(&self) -> Result<(), String> {
+        let all = self.all();
         for (name, w) in all {
             if !w.is_finite() || w < 0.0 {
                 return Err(format!("[score] {name} must be a number >= 0, got {w}"));
@@ -74,7 +102,7 @@ pub struct RepoStats {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Term {
-    /// 0..=1, or `None` when there is no data.
+    /// 0..=1, or `None` when there is no data (counted as 0 in the total).
     pub value: Option<f64>,
     pub weight: f64,
     /// Plain words: "opened 5h ago", "median merge 2.1 days (n=12)".
@@ -83,25 +111,110 @@ pub struct Term {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Breakdown {
-    pub freshness: Term,
+    pub task_fit: Term,
     pub maintainer_activity: Term,
     pub review_speed: Term,
     pub outside_merge_rate: Term,
-    /// 0..=1 over the terms with data.
+    pub freshness: Term,
+    /// 0..=1. Terms with no data count as 0.
     pub total: f64,
-    /// How many of the 4 terms had data.
+    /// How many of the [`TERMS`] terms had data.
     pub used: u8,
 }
 
 impl Breakdown {
-    pub fn terms(&self) -> [(&'static str, &Term); 4] {
+    pub fn terms(&self) -> [(&'static str, &Term); 5] {
         [
-            ("freshness", &self.freshness),
+            ("task fit", &self.task_fit),
             ("maintainer activity", &self.maintainer_activity),
             ("review speed", &self.review_speed),
             ("outside merge rate", &self.outside_merge_rate),
+            ("freshness", &self.freshness),
         ]
     }
+}
+
+/// What kind of task the labels say this is, best first. The order comes from the sources in
+/// the module docs; the numbers only have to respect that order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaskKind {
+    /// "good first issue" and synonyms ("beginner", "easy", "E-easy", "low-hanging fruit"...).
+    Starter,
+    Bug,
+    Docs,
+    /// Only "help wanted": the maintainers want help, but say nothing about size.
+    HelpWanted,
+    /// No label that says what kind of task it is.
+    Unlabelled,
+    /// "feature", "enhancement": lowered acceptance odds on GitHub (Turzo et al.).
+    Feature,
+}
+
+impl TaskKind {
+    pub fn from_labels(labels: &[String]) -> TaskKind {
+        let norm: Vec<String> = labels
+            .iter()
+            .map(|l| l.to_ascii_lowercase().replace(['-', '_', ':', '/'], " "))
+            .collect();
+        let has = |words: &[&str]| {
+            norm.iter()
+                .any(|l| words.iter().any(|w| contains_word(l, w)))
+        };
+        if has(&[
+            "good first issue",
+            "good first bug",
+            "first timers only",
+            "beginner",
+            "beginner friendly",
+            "easy",
+            "e easy",
+            "starter",
+            "low hanging fruit",
+            "newcomer",
+        ]) {
+            TaskKind::Starter
+        } else if has(&["bug", "defect", "regression", "c bug"]) {
+            TaskKind::Bug
+        } else if has(&["documentation", "docs", "doc", "a docs", "c docs"]) {
+            TaskKind::Docs
+        } else if has(&["feature", "enhancement", "feature request", "c feature"]) {
+            TaskKind::Feature
+        } else if has(&["help wanted"]) {
+            TaskKind::HelpWanted
+        } else {
+            TaskKind::Unlabelled
+        }
+    }
+
+    fn value(self) -> f64 {
+        match self {
+            TaskKind::Starter => 1.0,
+            TaskKind::Bug => 0.8,
+            TaskKind::Docs => 0.6,
+            TaskKind::HelpWanted => 0.5,
+            TaskKind::Unlabelled => 0.4,
+            TaskKind::Feature => 0.3,
+        }
+    }
+
+    fn detail(self) -> &'static str {
+        match self {
+            TaskKind::Starter => "labelled as a starter task",
+            TaskKind::Bug => "a bug fix",
+            TaskKind::Docs => "a documentation task",
+            TaskKind::HelpWanted => "help wanted, size not stated",
+            TaskKind::Unlabelled => "no label says what kind of task",
+            TaskKind::Feature => "a new feature (lower merge odds for outsiders)",
+        }
+    }
+}
+
+/// `label` contains `word` as whole words ("type bug" yes, "debugger" no).
+fn contains_word(label: &str, word: &str) -> bool {
+    label == word
+        || label.starts_with(&format!("{word} "))
+        || label.ends_with(&format!(" {word}"))
+        || label.contains(&format!(" {word} "))
 }
 
 fn half_life(x: f64, h: f64) -> f64 {
@@ -134,13 +247,29 @@ fn ago(hours: f64) -> String {
     }
 }
 
+fn no_data(weight: f64, why: String) -> Term {
+    Term {
+        value: None,
+        weight,
+        detail: why,
+    }
+}
+
 pub fn score(
     issue: &IssueSnapshot,
     stats: Option<&RepoStats>,
     w: &Weights,
     now: DateTime<Utc>,
 ) -> Breakdown {
-    // freshness: from the issue itself, always available.
+    // task fit: from the labels, always available.
+    let kind = TaskKind::from_labels(&issue.labels);
+    let task_fit = Term {
+        value: Some(kind.value()),
+        weight: w.task_fit,
+        detail: kind.detail().to_string(),
+    };
+
+    // freshness: a mild age penalty, always available.
     let age = hours_between(issue.created_at, now);
     let freshness = Term {
         value: Some(half_life(age, FRESHNESS_HALF_LIFE_HOURS)),
@@ -148,17 +277,16 @@ pub fn score(
         detail: format!("opened {}", ago(age)),
     };
 
-    // maintainer activity: latest of a maintainer touch on the issue and the repo's last push.
+    // maintainer activity: full credit only for someone from the project on this issue.
     let pushed = issue.repo_pushed_at.or(stats.and_then(|s| s.pushed_at));
     let touch = maintainer_last_touch(issue);
-    let latest = touch.max(pushed);
-    let maintainer_activity = match latest {
-        Some(at) => {
+    let maintainer_activity = match (touch, pushed) {
+        (Some(at), _) => {
             let hours = hours_between(at, now);
-            let what = if touch.is_some() && touch == latest {
-                "maintainer on this issue"
+            let what = if issue.opened_by_maintainer && touch == Some(issue.created_at) {
+                "opened by the project"
             } else {
-                "last push to the repo"
+                "project member replied"
             };
             Term {
                 value: Some(half_life(hours / 24.0, ACTIVITY_HALF_LIFE_DAYS)),
@@ -166,14 +294,21 @@ pub fn score(
                 detail: format!("{what} {}", ago(hours)),
             }
         }
-        None => Term {
-            value: None,
-            weight: w.maintainer_activity,
-            detail: "no data".to_string(),
-        },
+        (None, Some(at)) => {
+            let hours = hours_between(at, now);
+            Term {
+                value: Some(PUSH_ONLY_CAP * half_life(hours / 24.0, ACTIVITY_HALF_LIFE_DAYS)),
+                weight: w.maintainer_activity,
+                detail: format!(
+                    "nobody from the project on this issue yet; last push {}",
+                    ago(hours)
+                ),
+            }
+        }
+        (None, None) => no_data(w.maintainer_activity, "no data".to_string()),
     };
 
-    // review speed: median open-to-merge of recently merged PRs.
+    // review speed: median open-to-merge of recently merged outsider PRs.
     let review_speed = match stats.map(|s| &s.merged_hours) {
         Some(h) if h.len() >= MIN_SAMPLES => {
             let days = median(h).unwrap_or(0.0) / 24.0;
@@ -183,16 +318,11 @@ pub fn score(
                 detail: format!("median outside PR merged in {days:.1} days (n={})", h.len()),
             }
         }
-        Some(h) => Term {
-            value: None,
-            weight: w.review_speed,
-            detail: format!("no data (only {} merged outside PRs seen)", h.len()),
-        },
-        None => Term {
-            value: None,
-            weight: w.review_speed,
-            detail: "no data".to_string(),
-        },
+        Some(h) => no_data(
+            w.review_speed,
+            format!("no data: only {} merged outside PRs seen", h.len()),
+        ),
+        None => no_data(w.review_speed, "no data".to_string()),
     };
 
     // outside merge rate: of outsiders' closed PRs, how many were merged.
@@ -206,39 +336,36 @@ pub fn score(
                     detail: format!("{} of {n} outside PRs merged", s.outside_merged),
                 }
             } else {
-                Term {
-                    value: None,
-                    weight: w.outside_merge_rate,
-                    detail: format!("no data (only {n} outside PRs seen)"),
-                }
+                no_data(
+                    w.outside_merge_rate,
+                    format!("no data: only {n} outside PRs seen"),
+                )
             }
         }
-        None => Term {
-            value: None,
-            weight: w.outside_merge_rate,
-            detail: "no data".to_string(),
-        },
+        None => no_data(w.outside_merge_rate, "no data".to_string()),
     };
 
     let terms = [
-        &freshness,
+        &task_fit,
         &maintainer_activity,
         &review_speed,
         &outside_merge_rate,
+        &freshness,
     ];
-    let (sum, weights, used) = terms
+    let weights: f64 = terms.iter().map(|t| t.weight).sum();
+    let sum: f64 = terms
         .iter()
-        .filter_map(|t| t.value.map(|v| (v, t.weight)))
-        .fold((0.0, 0.0, 0u8), |(s, ws, n), (v, w)| {
-            (s + v * w, ws + w, n + 1)
-        });
+        .map(|t| t.value.unwrap_or(0.0) * t.weight)
+        .sum();
+    let used = terms.iter().filter(|t| t.value.is_some()).count() as u8;
     let total = if weights > 0.0 { sum / weights } else { 0.0 };
 
     Breakdown {
-        freshness,
+        task_fit,
         maintainer_activity,
         review_speed,
         outside_merge_rate,
+        freshness,
         total,
         used,
     }
@@ -263,6 +390,7 @@ mod tests {
             created_at: now() - Duration::hours(age_hours),
             author: None,
             opened_by_maintainer: false,
+            opened_by_bot: false,
             assignees: 0,
             labels: vec![],
             locked: false,
@@ -271,6 +399,7 @@ mod tests {
             language: None,
             repo_pushed_at: None,
             repo_stars: 100,
+            repo_license: Some("MIT".into()),
             source: Source::MergedRepo,
         }
     }
@@ -279,39 +408,82 @@ mod tests {
         (a - b).abs() < 1e-9
     }
 
+    fn labels(l: &[&str]) -> Vec<String> {
+        l.iter().map(|s| s.to_string()).collect()
+    }
+
     #[test]
-    fn freshness_halves_every_48_hours() {
+    fn freshness_is_a_mild_penalty_halving_weekly() {
         let w = Weights::default();
-        assert!(close(
-            score(&issue(0), None, &w, now()).freshness.value.unwrap(),
-            1.0
-        ));
-        assert!(close(
-            score(&issue(48), None, &w, now()).freshness.value.unwrap(),
-            0.5
-        ));
-        assert!(close(
-            score(&issue(96), None, &w, now()).freshness.value.unwrap(),
-            0.25
-        ));
+        let f = |h| score(&issue(h), None, &w, now()).freshness.value.unwrap();
+        assert!(close(f(0), 1.0));
+        assert!(close(f(168), 0.5));
+        assert!(f(6) > 0.97, "hours-old issues are all about equal");
     }
 
     #[test]
-    fn with_no_repo_data_only_freshness_counts_and_says_so() {
-        let b = score(&issue(48), None, &Weights::default(), now());
-        assert_eq!(b.used, 1);
-        assert!(
-            close(b.total, 0.5),
-            "the total is freshness alone, not padded with guesses"
+    fn task_kinds_follow_the_research_order() {
+        use TaskKind::*;
+        assert_eq!(
+            TaskKind::from_labels(&labels(&["good first issue"])),
+            Starter
         );
-        assert_eq!(b.review_speed.detail, "no data");
-        assert_eq!(b.outside_merge_rate.value, None);
+        assert_eq!(
+            TaskKind::from_labels(&labels(&["E-easy", "C-bug"])),
+            Starter
+        );
+        assert_eq!(TaskKind::from_labels(&labels(&["type: bug"])), Bug);
+        assert_eq!(
+            TaskKind::from_labels(&labels(&["kind/bug", "help wanted"])),
+            Bug
+        );
+        assert_eq!(TaskKind::from_labels(&labels(&["documentation"])), Docs);
+        assert_eq!(TaskKind::from_labels(&labels(&["help wanted"])), HelpWanted);
+        assert_eq!(
+            TaskKind::from_labels(&labels(&["help wanted", "enhancement"])),
+            Feature
+        );
+        assert_eq!(
+            TaskKind::from_labels(&labels(&["debugger", "area: web"])),
+            Unlabelled
+        );
+        let order = [Starter, Bug, Docs, HelpWanted, Unlabelled, Feature];
+        for pair in order.windows(2) {
+            assert!(pair[0].value() > pair[1].value(), "{pair:?}");
+        }
     }
 
     #[test]
-    fn all_four_terms_combine_as_a_weighted_mean() {
+    fn missing_terms_count_as_zero_so_partial_rows_cannot_win() {
+        // v0.3.0 bug: a row with 2 of 4 inputs outranked a row with all 4.
+        let w = Weights::default();
+        let mut partial = issue(1);
+        partial.labels = labels(&["good first issue"]);
+        partial.repo_pushed_at = Some(now() - Duration::hours(1));
+        let p = score(&partial, None, &w, now());
+        assert_eq!(p.used, 3);
+
+        let mut full = issue(1);
+        full.labels = labels(&["good first issue"]);
+        full.repo_pushed_at = Some(now() - Duration::hours(1));
+        let stats = RepoStats {
+            pushed_at: None,
+            merged_hours: vec![48.0; 5],
+            outside_merged: 4,
+            outside_closed_unmerged: 1,
+        };
+        let f = score(&full, Some(&stats), &w, now());
+        assert_eq!(f.used, 5);
+        assert!(f.total > p.total, "{} vs {}", f.total, p.total);
+        assert_eq!(p.review_speed.detail, "no data");
+    }
+
+    #[test]
+    fn all_five_terms_combine_as_a_weighted_mean() {
         let mut i = issue(0); // freshness 1.0
-        i.repo_pushed_at = Some(now() - Duration::days(14)); // activity 0.5
+        i.labels = labels(&["bug"]); // task fit 0.8
+        i.opened_by_maintainer = true;
+        i.created_at = now() - Duration::days(14); // opened by project 14d ago -> 0.5
         let stats = RepoStats {
             pushed_at: None,
             merged_hours: vec![7.0 * 24.0; 4], // review 0.5
@@ -319,17 +491,22 @@ mod tests {
             outside_closed_unmerged: 1, // outside 0.75
         };
         let w = Weights {
-            freshness: 1.0,
+            task_fit: 1.0,
             maintainer_activity: 1.0,
             review_speed: 1.0,
             outside_merge_rate: 1.0,
+            freshness: 0.0,
         };
         let b = score(&i, Some(&stats), &w, now());
-        assert_eq!(b.used, 4);
+        assert_eq!(b.used, 5);
         assert!(
-            close(b.total, (1.0 + 0.5 + 0.5 + 0.75) / 4.0),
+            close(b.total, (0.8 + 0.5 + 0.5 + 0.75) / 4.0),
             "{}",
             b.total
+        );
+        assert_eq!(
+            b.maintainer_activity.detail,
+            "opened by the project 14d ago"
         );
         assert_eq!(
             b.review_speed.detail,
@@ -353,31 +530,43 @@ mod tests {
     }
 
     #[test]
-    fn a_maintainer_comment_beats_an_older_push() {
-        let mut i = issue(10);
-        i.repo_pushed_at = Some(now() - Duration::days(30));
-        i.comments = vec![IssueComment {
+    fn a_project_reply_beats_a_push_which_gets_half_credit() {
+        let mut pushed = issue(10);
+        pushed.repo_pushed_at = Some(now() - Duration::hours(1));
+        let p = score(&pushed, None, &Weights::default(), now());
+        assert!(p.maintainer_activity.value.unwrap() <= PUSH_ONLY_CAP);
+        assert!(
+            p.maintainer_activity
+                .detail
+                .starts_with("nobody from the project")
+        );
+
+        let mut replied = pushed.clone();
+        replied.comments = vec![IssueComment {
             author: Some("lead".into()),
             is_bot: false,
             by_maintainer: true,
             at: now() - Duration::hours(3),
             body: "PRs welcome".into(),
         }];
-        let b = score(&i, None, &Weights::default(), now());
+        let r = score(&replied, None, &Weights::default(), now());
         assert_eq!(
-            b.maintainer_activity.detail,
-            "maintainer on this issue 3h ago"
+            r.maintainer_activity.detail,
+            "project member replied 3h ago"
         );
-        assert!(b.maintainer_activity.value.unwrap() > 0.99);
+        assert!(r.maintainer_activity.value.unwrap() > 0.99);
     }
 
     #[test]
     fn a_zero_weight_term_does_not_move_the_total() {
         let mut i = issue(0);
-        i.repo_pushed_at = Some(now() - Duration::days(140)); // activity ~0.001
+        i.labels = labels(&["good first issue"]);
         let w = Weights {
+            task_fit: 1.0,
             maintainer_activity: 0.0,
-            ..Weights::default()
+            review_speed: 0.0,
+            outside_merge_rate: 0.0,
+            freshness: 1.0,
         };
         assert!(close(score(&i, None, &w, now()).total, 1.0));
     }
@@ -391,6 +580,7 @@ mod tests {
         };
         assert!(negative.validate().unwrap_err().contains("freshness"));
         let zero = Weights {
+            task_fit: 0.0,
             freshness: 0.0,
             maintainer_activity: 0.0,
             review_speed: 0.0,
@@ -398,10 +588,10 @@ mod tests {
         };
         assert!(zero.validate().is_err());
         let nan = Weights {
-            review_speed: f64::NAN,
+            task_fit: f64::NAN,
             ..Weights::default()
         };
-        assert!(nan.validate().is_err());
+        assert!(nan.validate().unwrap_err().contains("task_fit"));
     }
 
     #[test]

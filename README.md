@@ -28,6 +28,9 @@ cargo install --git https://github.com/piyush15102003/contrib-baton contrib-bato
 **2. Give it a token.** If you use the GitHub CLI, you are done: it reads `gh auth token`.
 Otherwise set `GITHUB_TOKEN` to a token with the `repo` scope (`public_repo` is enough if
 you only care about public repos). It needs read access only.
+Note that the `gh` token usually carries write scopes too (`repo`, `workflow`); contrib-baton
+only ever sends GraphQL queries, but if you want the token itself to be harmless, give it a
+classic token with just `public_repo`.
 
 **3. Check, then run.**
 
@@ -61,21 +64,22 @@ show_banned = false           # true: also list issues from repos that ban AI he
 max = 15                      # rows in Claim now
 min_stars = 10                # skip label-search issues from smaller repos
 
-[score]                       # weights of the four score inputs (each >= 0)
-freshness = 0.35
+[score]                       # weights of the five score inputs (each >= 0)
+task_fit = 0.30
 maintainer_activity = 0.25
 review_speed = 0.20
-outside_merge_rate = 0.20
+outside_merge_rate = 0.15
+freshness = 0.10
 ```
 
 A `rules.toml` next to the config overrides the bundled AI-policy rules and claim phrases
 (same `id` replaces, new `id` adds, `disable = ["id"]` removes).
 
-## What it does (v0.3)
+## What it does (v0.3.1)
 
 - **Your turn / their turn.** Every PR you have open, classified as waiting on you (changes requested, unresolved threads, failing CI, merge conflict) or waiting on maintainers, with how long it has waited.
 - **CI approval limbo.** Flags first-time-contributor workflows stuck in `action_required`, and how long that repo has been seen to take to approve them.
-- **Claim now.** Open issues with no assignee, no linked open PR and no claim comment in the last 30 days, from repos you already have merged PRs in and from `good first issue` / `help wanted` searches in your languages. Ranked by a score whose four inputs (freshness, maintainer activity, review speed, outside merge rate) are each shown, with "no data" where there is none. Repos that ban AI-assisted contributions are hidden unless you ask for them.
+- **Claim now.** Open issues with no assignee, no linked open PR and no claim comment in the last 30 days, from repos you already have merged PRs in and from `good first issue` / `help wanted` searches in your languages. Issues opened by bots, labelled for AI agents, or (from searches) in repos with no licence are dropped. Ranked by a score whose five inputs (task fit, maintainer activity on the issue, review speed, outside merge rate, freshness) are each shown, with unknown inputs counted as zero; the weights follow published research on which first contributions get merged (see [issue-finder §10](docs/lld/issue-finder.md)). Repos that ban AI-assisted contributions are hidden unless you ask for them.
 - **Repo policies.** Each repo's AI-contribution policy (ban / restrict / disclose / permit / unknown), quoting the exact line from its contributing docs.
 
 ## What it will never do

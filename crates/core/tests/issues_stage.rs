@@ -36,7 +36,8 @@ fn issue(repo: &str, number: u32) -> Value {
         "createdAt": "2026-12-09T00:00:00Z", "locked": false, "authorAssociation": "NONE",
         "author": author("reporter"),
         "repository": {"nameWithOwner": repo, "pushedAt": "2026-12-09T12:00:00Z",
-            "isArchived": false, "stargazerCount": 100, "primaryLanguage": {"name": "Rust"}},
+            "isArchived": false, "stargazerCount": 100, "primaryLanguage": {"name": "Rust"},
+            "licenseInfo": {"spdxId": "MIT"}},
         "assignees": {"totalCount": 0},
         "labels": {"nodes": [{"name": "good first issue"}]},
         "comments": {"nodes": []},
@@ -81,7 +82,17 @@ fn merged_results() -> Vec<Value> {
 fn label_results() -> Vec<Value> {
     let mut tiny = issue("tiny/repo", 10);
     tiny["repository"]["stargazerCount"] = json!(2);
-    vec![issue("acme/lib", 1), issue("fresh/repo", 9), tiny]
+    let mut unlicensed = issue("nolicence/repo", 11);
+    unlicensed["repository"]["licenseInfo"] = json!(null);
+    let mut by_bot = issue("botty/repo", 12);
+    by_bot["author"] = json!({"__typename": "Bot", "login": "autofixer[bot]"});
+    vec![
+        issue("acme/lib", 1),
+        issue("fresh/repo", 9),
+        tiny,
+        unlicensed,
+        by_bot,
+    ]
 }
 
 #[derive(Clone, Default)]
@@ -277,13 +288,23 @@ async fn only_free_issues_are_recommended_and_each_carries_a_policy_level() {
     );
     let claim = report.claim_now.as_ref().unwrap();
     assert_eq!(
-        claim.candidates, 10,
+        claim.candidates, 12,
         "acme/lib#1 came from both searches, counted once"
     );
     assert_eq!(
         claim.excluded.get("small repo"),
         Some(&1),
         "a label-search repo under 10 stars is skipped"
+    );
+    assert_eq!(
+        claim.excluded.get("no licence"),
+        Some(&1),
+        "a label-search repo with no licence file is skipped"
+    );
+    assert_eq!(
+        claim.excluded.get("opened by a bot"),
+        Some(&1),
+        "bot-written issues are never recommended"
     );
     assert_eq!(claim.excluded.get("assigned"), Some(&1));
     assert_eq!(claim.excluded.get("linked open PR"), Some(&3));
@@ -294,7 +315,7 @@ async fn only_free_issues_are_recommended_and_each_carries_a_policy_level() {
         "100% of recommendations carry a policy verdict"
     );
     for r in &claim.rows {
-        assert_eq!(r.score.used, 4, "{}: every term had data", r.issue.repo);
+        assert_eq!(r.score.used, 5, "{}: every term had data", r.issue.repo);
         assert!(r.score.total > 0.0 && r.score.total <= 1.0);
     }
     assert_eq!(

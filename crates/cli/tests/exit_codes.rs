@@ -229,7 +229,10 @@ async fn exit_1_when_the_issue_search_fails_claim_now_is_marked_incomplete() {
     );
     let html = std::fs::read_to_string(home.path().join("report.html")).unwrap();
     assert!(html.contains("<h2>Claim now"), "{html}");
-    assert!(html.contains("class=\"banner\">Incomplete"), "{html}");
+    assert!(
+        html.contains("class=\"banner\" role=\"status\">Incomplete"),
+        "{html}"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -240,7 +243,8 @@ async fn exit_0_one_free_issue_is_listed_with_its_score() {
         "url": "https://github.com/acme/lib/issues/5", "createdAt": "2026-12-23T00:00:00Z",
         "locked": false, "authorAssociation": "NONE", "author": {"__typename": "User", "login": "x"},
         "repository": {"nameWithOwner": "acme/lib", "pushedAt": "2026-12-23T00:00:00Z",
-            "isArchived": false, "stargazerCount": 100, "primaryLanguage": {"name": "Rust"}},
+            "isArchived": false, "stargazerCount": 100, "primaryLanguage": {"name": "Rust"},
+            "licenseInfo": {"spdxId": "MIT"}},
         "assignees": {"totalCount": 0}, "labels": {"nodes": [{"name": "good first issue"}]},
         "comments": {"nodes": []}, "closedByPullRequestsReferences": {"nodes": []},
         "timelineItems": {"nodes": []}});
@@ -614,7 +618,7 @@ async fn exit_0_the_report_shows_each_repos_policy_with_its_quote_and_the_summar
     assert_eq!(output.status.code(), Some(0), "{stdout}{stderr}");
     assert!(stdout.contains("; 1 repos: 1 ban"), "{stdout}");
     let html = std::fs::read_to_string(home.path().join("report.html")).unwrap();
-    assert!(html.contains("lvl ban"), "{html}");
+    assert!(html.contains("flag solid\"><span>BAN"), "{html}");
     assert!(
         html.contains("External contributors are not allowed to drive agents in pull requests."),
         "{html}"
